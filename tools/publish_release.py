@@ -6,7 +6,7 @@ import hashlib, json, os, re, sys, urllib.request, urllib.error
 REPO = "FaraCrea/WorkVault_Release"
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ver = sys.argv[1]; notes = open(sys.argv[2], encoding="utf-8").read().strip()
-token = open(os.path.join(root, "tools", ".github_token")).read().strip()
+token = os.environ.get("GITHUB_TOKEN") or open(os.path.join(root, "tools", ".github_token")).read().strip()
 gradle = open(os.path.join(root, "app", "build.gradle.kts"), encoding="utf-8").read()
 if f'versionName = "{ver}"' not in gradle: sys.exit(f"versionName di build.gradle.kts bukan {ver}")
 files = [os.path.join(root, "release", f"WorkVault-{ver}-{k}.apk") for k in ("arm64", "universal")]

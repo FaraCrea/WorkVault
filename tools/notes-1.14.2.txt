@@ -1,0 +1,2 @@
+Perbaikan kecil: sumber pembaruan kini menunjuk ke repo rilis resmi (WorkVault_Release). Tidak ada perubahan fitur.
+PENTING: rilis ini ditandatangani dengan kunci baru (PC pengembang di-install ulang). Android akan menolak menimpa versi lama. Cadangkan data lewat Pengaturan > Cadangan & sinkron, hapus aplikasi lama, pasang APK ini, lalu pulihkan cadangan. Pembaruan berikutnya normal lagi.
