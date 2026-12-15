@@ -65,7 +65,7 @@ private fun dark(
 
 val WvThemes: List<WvColors> = listOf(
     // Premium (bawaan sejak 1.15): gading hangat + zamrud tua + aksen emas sampanye. Tenang, berkelas, kontras teks >= 7:1.
-    light("zamrud", "Zamrud Emas", "Premium terang: gading, zamrud, emas", 0xF5F2EA, 0xFFFFFF, 0xEEE8DA, 0xFBF9F4, 0xE7E0CF, 0xD4C9AE, 0x13221B, 0x4F5E56, 0x8A928C, 0x0E5A43, 0x9A7A2C, 0x13794F, 0x0E5A43, 0x22906B, 0x73101A14),
+    light("zamrud", "Zamrud Emas", "Premium terang: gading, zamrud, emas", 0xF5F2EA, 0xFFFFFF, 0xEEE8DA, 0xFBF9F4, 0xE7E0CF, 0xD4C9AE, 0x13221B, 0x4F5E56, 0x8A928C, 0x0E5A43, 0x86691F, 0x13794F, 0x0E5A43, 0x1B7F5E, 0x73101A14),
     // Premium gelap: hitam obsidian berlapis, teks gading, aksen emas sampanye.
     dark("obsidian", "Obsidian", "Premium gelap: hitam, gading, emas",
         0x0E0F12, 0x15171B, 0x1B1E23, 0x24282E, 0x0B0C0E, 0x2A2E35, 0x3B4049, 0xECE8E1, 0xA9A398, 0x787268,
