@@ -1,0 +1,8 @@
+Kelola arsip dari PC, dan tangkapan layar jadi pratinjau link.
+- Koneksi PC baru: kelola seluruh arsip dari browser PC (cari termasuk isi file, pindah folder dengan seret, tag, status, ubah nama, catatan, hapus, ekspor Excel, unduh, kirim file dan tempel link). Lebih cepat, dan tetap menyala selama dipakai.
+- Pasangan link + tangkapan layar: simpan link lalu tangkap layar dalam 3 menit (urutan bebas), tangkapan layar jadi gambar pratinjau link. Cocok untuk Instagram.
+- Tangkapan layar bisa dicatat ke arsip (opsional, bawaan mati, tanpa baca teks). Tombol "Baca teks di gambar" di detail.
+- Tag otomatis menurut situs (Instagram, TikTok, YouTube, Shopee, Maps, INAPROC, dan lainnya).
+- Link yang sudah tersimpan tidak disimpan dobel, dengan pemberitahuan foldernya.
+- Urutan tab: File | Link | Semua, terbuka di Link.
+- Tangkapan layar tidak lagi diblokir saat kunci aplikasi aktif; ada saklar "Blokir tangkapan layar" tersendiri.

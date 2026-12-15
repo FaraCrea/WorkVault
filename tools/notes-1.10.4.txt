@@ -1,0 +1,4 @@
+Penyelarasan daftar dengan berkas yang ada, dan Sampah bisa dimatikan.
+- Kalau folder WorkVault dikosongkan manual: item otomatis disambungkan kembali ke file asli WhatsApp bila masih ada (atau ditemukan lagi lewat isi file). Yang benar-benar hilang ditandai "Berkas hilang" (bukan lagi "Aman"), dengan strip "Rapikan" dan tombol "Hapus semua dari daftar".
+- Pengaturan -> Sampah: sakelar "Gunakan Sampah". Bila mati, hapus langsung permanen (hanya salinan WorkVault; file WhatsApp tidak disentuh).
+- Termasuk 1.10.3: pencatatan file baru tidak lagi menunggu baterai.

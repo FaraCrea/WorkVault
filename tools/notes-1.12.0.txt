@@ -1,0 +1,6 @@
+Pencarian lebih mudah dan simpan link lebih cepat.
+- Urutan jenis: Link | File | Semua. Folder hanya menampilkan yang berisi jenis terpilih.
+- Gestur kedua: geser di area tab/filter untuk pindah Link/File/Semua; ketuk titik indikator untuk membuka daftar folder.
+- Kartu Shopee/Tokopedia, Google Maps, dan link web: gambar kecil di samping teks (link web ikut menampilkan gambar dan deskripsi bila situs menyediakannya).
+- Pilih banyak: tombol Pilih semua / Batal semua.
+- Simpan link dari clipboard: tawaran Simpan saat aplikasi dibuka, dan ubin "Simpan link" di panel cepat HP.

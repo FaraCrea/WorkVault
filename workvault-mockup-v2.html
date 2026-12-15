@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>WorkVault — Mockup v2</title>
+<style>
+:root{
+  --bg:#0b0f17; --s1:#111826; --card:#161f31; --card2:#1c2740; --in:#0e1422;
+  --bd:#243049; --bd2:#34435f; --tx:#f1f5f9; --mu:#a3b1c6; --di:#7684a0;
+  --pr:#38bdf8; --prbg:rgba(56,189,248,.14); --pu:#818cf8;
+  --ok:#34d399; --okbg:rgba(52,211,153,.14); --wa:#fbbf24; --wabg:rgba(251,191,36,.14);
+  --er:#f87171; --erbg:rgba(248,113,113,.14); --hl:#fde047;
+  --grad:linear-gradient(135deg,#38bdf8,#818cf8);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#05070b;color:var(--tx);display:flex;justify-content:center;align-items:center;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none}
+input,select{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.phone{position:relative;width:100%;max-width:430px;height:100dvh;max-height:920px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+@media(min-width:520px){.phone{height:min(900px,calc(100dvh - 24px));border-radius:34px;border:1px solid var(--bd2);box-shadow:0 30px 80px rgba(0,0,0,.65)}}
+
+/* top bar */
+.top{flex:none;display:flex;align-items:center;gap:10px;padding:14px 14px 10px 16px;border-bottom:1px solid var(--bd);background:var(--bg)}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--grad);color:#07101d;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+.top h1{font-size:19px;font-weight:700;letter-spacing:-.3px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .back{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mu);margin-left:-8px}
+.eye{height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--bd2);background:var(--card);display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mu)}
+.eye.on{border-color:var(--wa);color:var(--wa);background:var(--wabg)}
+
+.screen{flex:1;overflow-y:auto;padding:14px 16px 24px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+
+/* bottom nav */
+.nav{flex:none;display:grid;grid-template-columns:1fr 1fr 74px 1fr 1fr;align-items:center;padding:6px 6px 12px;border-top:1px solid var(--bd);background:rgba(11,15,23,.97)}
+.nv{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--di);min-height:48px;justify-content:center}
+.nv.on{color:var(--pr)}
+.nv .bd{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:var(--er);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.nv .bd.w{background:var(--wa);color:#1a1300}
+.fab{width:56px;height:56px;border-radius:50%;background:var(--grad);color:#07101d;display:flex;align-items:center;justify-content:center;margin:-22px auto 0;box-shadow:0 8px 22px rgba(56,189,248,.35);border:4px solid var(--bg)}
+.fab svg.i{width:26px;height:26px;stroke-width:2.6}
+
+/* generic */
+.sec{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.sec:first-child{margin-top:2px}
+.sec h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.sec .cnt{background:var(--prbg);color:var(--pr);font-size:12px;padding:1px 8px;border-radius:99px;font-weight:700}
+.lnk{color:var(--pr);font-size:12.5px;font-weight:600;min-height:32px;padding:0 4px}
+.muted{color:var(--mu)}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:600;background:var(--s1);border:1px solid var(--bd);color:var(--mu);white-space:nowrap;min-height:34px}
+.chip.on{background:var(--prbg);border-color:var(--pr);color:var(--pr)}
+.chip .n{background:rgba(255,255,255,.09);border-radius:99px;padding:0 7px;font-size:11px}
+.chip.on .n{background:var(--pr);color:#06101d}
+.row-scroll{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.row-scroll::-webkit-scrollbar{display:none}
+.status-bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1px solid rgba(52,211,153,.3);background:var(--okbg);color:var(--ok);font-weight:600;font-size:13px;width:100%;text-align:left}
+.status-bar.warn{border-color:rgba(251,191,36,.4);background:var(--wabg);color:var(--wa)}
+.status-bar .sub{font-weight:400;font-size:12px;color:var(--mu);display:block}
+.status-bar .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.06)}
+.status-bar .tx{flex:1}
+
+/* cards */
+.card{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:13px;margin-bottom:10px;cursor:pointer;position:relative}
+.card:active{background:var(--card2)}
+.ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.cb{flex:1;min-width:0}
+.ctop{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.tl{font-size:11.5px;font-weight:800;letter-spacing:.2px}
+.ft{font-size:11.5px;color:var(--mu);background:rgba(255,255,255,.05);border:1px solid var(--bd);border-radius:6px;padding:0 6px}
+.chg{font-size:11px;font-weight:800;background:var(--wa);color:#1a1300;border-radius:6px;padding:1px 6px}
+.ct{font-size:14.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cs{font-size:13px;color:var(--mu);margin-top:3px;line-height:1.4}
+.cs b{color:var(--ok);font-weight:700}
+.cs .why{display:inline-block;font-size:11px;font-weight:700;color:var(--pr);background:var(--prbg);border-radius:5px;padding:0 6px;margin-right:6px}
+.cf{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:12px;color:var(--di);flex-wrap:wrap}
+.st{display:inline-flex;align-items:center;gap:5px;font-weight:700;font-size:11.5px;border-radius:99px;padding:2px 9px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
+.ib{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none;margin:-6px -6px 0 0}
+.ib:active{background:var(--card2)}
+mark{background:var(--hl);color:#0a0d16;border-radius:3px;padding:0 2px;font-weight:700}
+
+/* inbox card */
+.ibx{background:var(--card);border:1px solid rgba(56,189,248,.35);border-radius:18px;padding:13px;margin-bottom:10px}
+.ibx .head{display:flex;gap:12px;cursor:pointer}
+.ibx .acts{display:flex;gap:8px;margin-top:11px}
+.btn{min-height:44px;border-radius:12px;padding:0 14px;font-weight:700;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--bd2);background:var(--card2);color:var(--tx)}
+.btn.pri{background:var(--grad);color:#06101d;border:none}
+.btn.dan{background:var(--erbg);color:var(--er);border-color:rgba(248,113,113,.35)}
+.btn.sm{min-height:40px;font-size:13px;padding:0 12px}
+.btn.fl{flex:1}
+.btn.full{width:100%}
+.btn.ghost{background:none}
+
+/* folders grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fold{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:96px;text-align:left}
+.fold .fi{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}
+.fold .fn{font-weight:700;font-size:14px;line-height:1.25}
+.fold .fc{font-size:12px;color:var(--mu)}
+.fold.add{border-style:dashed;color:var(--pr);align-items:center;justify-content:center;font-weight:700}
+
+/* search */
+.sbox{position:relative;margin-bottom:12px}
+.sbox svg.i{position:absolute;left:14px;top:13px;color:var(--di)}
+.sbox input{width:100%;height:46px;border-radius:14px;background:var(--in);border:1px solid var(--bd2);padding:0 40px 0 44px;outline:none;font-size:15px}
+.sbox input:focus{border-color:var(--pr)}
+.sbox .x{position:absolute;right:6px;top:3px;width:40px;height:40px;color:var(--mu)}
+.hint{font-size:12.5px;color:var(--mu);line-height:1.5;background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:12px}
+
+/* list rows (more) */
+.lrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;background:var(--card);border:1px solid var(--bd);border-radius:16px;margin-bottom:8px;min-height:60px}
+.lrow .li{width:38px;height:38px;border-radius:12px;background:var(--prbg);color:var(--pr);display:flex;align-items:center;justify-content:center;flex:none}
+.lrow .lt{flex:1;min-width:0}
+.lrow .lt b{display:block;font-size:14px}
+.lrow .lt span{font-size:12.5px;color:var(--mu)}
+.lrow .rt{color:var(--di);display:flex;align-items:center;gap:6px;font-size:12px}
+.badge{font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px}
+.badge.ok{background:var(--okbg);color:var(--ok)} .badge.wa{background:var(--wabg);color:var(--wa)} .badge.off{background:rgba(255,255,255,.07);color:var(--mu)}
+.swt{width:48px;height:28px;border-radius:99px;background:var(--bd2);position:relative;flex:none;transition:.15s}
+.swt::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.15s}
+.swt.on{background:var(--ok)} .swt.on::after{left:23px}
+.gl{font-size:12px;font-weight:700;color:var(--di);text-transform:uppercase;letter-spacing:.6px;margin:18px 2px 8px}
+
+/* sheets */
+.wrap{position:absolute;inset:0;background:rgba(3,6,12,.74);display:none;align-items:flex-end;z-index:50}
+.wrap.open{display:flex}
+#dlgwrap{z-index:70}
+.sheet{width:100%;max-height:92%;overflow-y:auto;background:var(--s1);border-top:1px solid var(--bd2);border-radius:26px 26px 0 0;padding:8px 18px 26px;display:flex;flex-direction:column;gap:14px;animation:up .18s ease-out;scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+@keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--bd2);margin:2px auto 0;flex:none}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sh h3{font-size:16.5px;font-weight:700}
+.xb{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none}
+.fld{display:flex;flex-direction:column;gap:6px}
+.fld label{font-size:12.5px;font-weight:600;color:var(--mu)}
+.inp{height:46px;background:var(--in);border:1px solid var(--bd2);border-radius:12px;padding:0 13px;outline:none;width:100%;font-size:14.5px}
+.inp:focus{border-color:var(--pr)}
+.box{background:var(--in);border:1px solid var(--bd);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:7px}
+.pr{display:flex;justify-content:space-between;font-size:13px;color:var(--mu);gap:12px}
+.pr.tot{border-top:1px dashed var(--bd2);padding-top:8px;margin-top:2px;font-size:16px;font-weight:800;color:var(--ok)}
+.src{font-size:11.5px;font-weight:700}
+.src.ok{color:var(--ok)} .src.es{color:var(--wa)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--in);border:1px solid var(--bd);border-radius:13px;padding:4px}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg button{min-height:40px;border-radius:10px;font-size:13px;font-weight:700;color:var(--mu)}
+.seg button.on{background:var(--c,var(--card2));color:var(--tx);box-shadow:inset 0 0 0 1px var(--bd2)}
+.seg button.on.c1{background:var(--prbg);color:var(--pr)} .seg button.on.c2{background:var(--wabg);color:var(--wa)} .seg button.on.c3{background:var(--okbg);color:var(--ok)} .seg button.on.c4{background:var(--erbg);color:var(--er)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:13px;min-height:68px}
+.opt.rec{border-color:var(--pr);background:var(--prbg)}
+.opt .li{width:40px;height:40px;border-radius:12px;background:var(--card2);color:var(--pr);display:flex;align-items:center;justify-content:center;flex:none}
+.opt b{display:block;font-size:14px} .opt span{font-size:12.5px;color:var(--mu);line-height:1.4}
+.addg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.addg .opt{flex-direction:column;align-items:flex-start;min-height:104px;gap:8px}
+.clipban{display:flex;align-items:center;gap:10px;background:var(--prbg);border:1px solid rgba(56,189,248,.4);border-radius:14px;padding:11px 12px}
+.clipban .t{flex:1;min-width:0;font-size:12.5px;color:var(--mu)} .clipban .t b{display:block;color:var(--pr);font-size:13px}
+.clipban .t i{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+details{background:var(--in);border:1px solid var(--bd);border-radius:14px;padding:11px 12px}
+summary{font-size:13px;font-weight:600;color:var(--mu);cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+details p{margin-top:8px;font-size:13px;line-height:1.5;color:var(--mu)}
+.hist{font-size:13px;display:flex;flex-direction:column;gap:8px}
+.hist .h{display:flex;justify-content:space-between;gap:10px;color:var(--mu)} .hist .h b{color:var(--tx)}
+.note{font-size:12.5px;line-height:1.5;color:var(--mu);background:var(--okbg);border-radius:12px;padding:10px 12px}
+.note.w{background:var(--wabg)}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--card);border:1px solid var(--bd);border-radius:14px}
+.chk .ci{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.chk .ci.ok{background:var(--okbg);color:var(--ok)} .chk .ci.no{background:var(--wabg);color:var(--wa)}
+.chk .ci svg.i{width:15px;height:15px;stroke-width:3}
+.chk b{font-size:13.5px;display:block} .chk span{font-size:12.5px;color:var(--mu);line-height:1.45}
+.pin{font-size:30px;font-weight:800;letter-spacing:6px;text-align:center;color:var(--pr)}
+.qr{display:block;margin:0 auto;border-radius:12px;background:#fff;padding:8px;width:156px;height:156px}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--bd2)} .dots i.on{background:var(--pr);width:20px;border-radius:4px}
+.kw{display:flex;flex-wrap:wrap;gap:8px}
+.kw .chip{padding-right:6px}
+.kw .chip button{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--di)}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px}
+.srow .lt{flex:1;min-width:0} .srow .lt b{font-size:13.5px;display:block} .srow .lt span{font-size:12px;color:var(--mu)}
+.srow .seg{width:150px;flex:none}
+.srow .seg button{min-height:36px;font-size:12px}
+.empty{text-align:center;color:var(--mu);padding:34px 18px;line-height:1.6}
+.empty .big{width:56px;height:56px;border-radius:50%;margin:0 auto 12px;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center}
+.empty .big svg.i{width:28px;height:28px}
+.toast{position:absolute;left:12px;right:12px;top:12px;z-index:90;background:#1e293b;border:1px solid var(--pr);border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:10px;font-size:13px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast.show{display:flex}
+.toast span{flex:1}
+.toast button{background:var(--pr);color:#06101d;font-weight:800;border-radius:9px;padding:0 12px;min-height:36px;font-size:12.5px}
+.demo{background:repeating-linear-gradient(135deg,rgba(129,140,248,.08) 0 10px,transparent 10px 20px);border:1px dashed var(--pu);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.demo p{font-size:12px;color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="top" id="top"></div>
+  <div class="screen" id="screen"></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="toast" id="toast"><span id="toastTx"></span><button id="toastUndo" data-a="undo" style="display:none">Batalkan</button></div>
+  <div class="wrap" id="sheetwrap" data-a="closeSheet" data-bg="1"><div class="sheet" id="sheet" onclick="event.stopPropagation()"></div></div>
+  <div class="wrap" id="dlgwrap" data-a="closeDlg" data-bg="1"><div class="sheet" id="dlg" onclick="event.stopPropagation()"></div></div>
+</div>
+
+<script>
+/* ============ util ============ */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => 'Rp ' + Number(n).toLocaleString('id-ID');
+const P = {
+  home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/>',
+  folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 6.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.5 6.8C3.8 8.6 2 12 2 12s3.5 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.3M8.2 13.2l7.6 4.3"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  file:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>',
+  pin:'<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  check:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
+  pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  shield:'<path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  chev:'<path d="m9 6 6 6-6 6"/>',
+  x:'<path d="M6 6l12 12M18 6 6 18"/>',
+  back:'<path d="m15 6-6 6 6 6"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+  upload:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  open:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+  cloud:'<path d="M7 18a4 4 0 0 1-.5-7.97A6 6 0 0 1 18 9.5 4.3 4.3 0 0 1 17.5 18z"/>',
+  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  battery:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3"/>',
+  sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>'
+};
+const svg = n => '<svg class="i" viewBox="0 0 24 24">' + (P[n] || '') + '</svg>';
+
+/* ============ data ============ */
+let folders = [
+  {n:'Pengadaan Alkes', c:'#38bdf8'},
+  {n:'Katalog & Harga', c:'#818cf8'},
+  {n:'Lokasi Survei', c:'#34d399'}
+];
+const FCOL = ['#f472b6','#fb923c','#a3e635','#22d3ee'];
+let uid = 100;
+let items = [
+  {id:'a1', kind:'link', sub:'inaproc', title:'Automated Hematology Analyzer 5-Part', url:'https://katalog.inaproc.id/produk/884920112',
+   brand:'BBS Medical', tkdn:'42,50%', vendor:'PT Mitra Alkes Nusantara', dpp:185000000, rate:0.11, priceSrc:'page',
+   hist:[{d:'1 Okt',v:211000000},{d:'15 Okt',v:211000000},{d:'1 Nov',v:208000000},{d:'Kini',v:205350000}], prev:null, changed:false, checked:'Hari ini 08.30',
+   folder:'Pengadaan Alkes', status:'proses', remind:'Besok, 09.00', clean:false,
+   senders:[{n:'Pak Hendra', src:'WhatsApp · Grup Tim Alkes', t:'10.14'}],
+   text:'Katalog Elektronik INAPROC v6. Merek BBS Medical tipe Hema-500. Spesifikasi reagent terbuka, throughput 60 sampel per jam, garansi 2 tahun.'},
+  {id:'a2', kind:'link', sub:'maps', title:'Gedung Pusat Alkes Jaya & Gudang Kalibrasi', url:'https://maps.google.com/?q=-7.5666,110.8166',
+   address:'Jl. Slamet Riyadi No. 312, Surakarta', rating:'4,8 (142 ulasan)', hours:'Buka · tutup 17.00', checked:'Kemarin 16.00',
+   folder:'Lokasi Survei', status:'baru', remind:null, clean:false,
+   senders:[{n:'Bu Reri', src:'WhatsApp · Pribadi', t:'Kemarin'}],
+   text:'Lokasi tempat uji fungsi dan kalibrasi peralatan laboratorium rumah sakit.'},
+  {id:'a3', kind:'file', sub:'pdf', title:'Spesifikasi_Teknis_BBS_v2.pdf', size:'2,4 MB', hash:'8f94e2c1…a90b',
+   folder:'Pengadaan Alkes', status:'selesai', remind:null, clean:false,
+   senders:[{n:'Pak Hendra', src:'WhatsApp · Grup Tim Alkes', t:'10 Nov'},{n:'Bu Reri', src:'WhatsApp · Pribadi', t:'11 Nov'}],
+   text:'Dokumen perbandingan teknis blood component separator dan filter leukosit merek BBS seri Pro.'},
+  {id:'a4', kind:'file', sub:'xlsx', title:'Rekap_Penawaran_Harga_Q4_2026.xlsx', size:'840 KB', hash:'3c71b09d…441e',
+   folder:'Katalog & Harga', status:'baru', remind:null, clean:false,
+   senders:[{n:'Procurement', src:'Outlook · Email', t:'09 Nov'}],
+   text:'Tabel komparasi harga sebelum PPN dan setelah PPN 11% untuk pengadaan unit laboratorium.'},
+  {id:'i1', kind:'link', sub:'inaproc', title:'Centrifuge Laboratorium 12 Tabung Digital', url:'https://katalog.inaproc.id/produk/991024881',
+   brand:'BBS LabTech', tkdn:'46,10%', vendor:'PT Sentosa Medika Utama', dpp:24000000, rate:0.11, priceSrc:'calc',
+   hist:[{d:'Kini',v:26640000}], prev:null, changed:false, checked:'Baru saja',
+   folder:null, sug:'Katalog & Harga', status:'baru', remind:null, clean:false,
+   senders:[{n:'Pak Dimas', src:'WhatsApp · Grup Vendor', t:'Baru saja'}],
+   text:'Katalog INAPROC centrifuge kecepatan 4000 RPM merek BBS LabTech lengkap dengan rotor.'},
+  {id:'i2', kind:'link', sub:'web', title:'Form Pengajuan Kalibrasi Alat (Google Drive)', url:'https://drive.google.com/file/d/1aBcD/view',
+   checked:'Baru saja', folder:null, sug:'Pengadaan Alkes', status:'baru', remind:null, clean:false,
+   senders:[{n:'Bu Reri', src:'WhatsApp · Pribadi', t:'08.55'}],
+   text:'Formulir pengajuan kalibrasi tahunan untuk analyzer dan centrifuge, isi: nama alat, nomor seri, tanggal terakhir kalibrasi.'},
+  {id:'i3', kind:'file', sub:'ocr', title:'IMG-20261111-WA0007.jpg', size:'1,6 MB', hash:'9d12f8a0…771c',
+   folder:null, sug:'Pengadaan Alkes', status:'baru', remind:null, clean:false,
+   senders:[{n:'Pak Hendra', src:'WhatsApp · Grup Tim Alkes', t:'07.40'}],
+   text:'Hasil baca otomatis (OCR): Serah terima 2 unit Blood Component Separator merek BBS nomor seri SN-2026-8841.'},
+  {id:'d1', kind:'file', sub:'pdf', title:'Brosur_Lama_Reagent.pdf', size:'3,1 MB', hash:'5e88a1c4…902b',
+   folder:'Katalog & Harga', status:'baru', remind:null, clean:false, del:{days:21},
+   senders:[{n:'Pak Dimas', src:'WhatsApp · Grup Vendor', t:'Okt'}], text:'Brosur reagent versi lama.'}
+];
+const DEMO_IN = [
+  {kind:'link', sub:'inaproc', title:'Blood Warmer Portabel 4 Slot', url:'https://katalog.inaproc.id/produk/771002345', brand:'BBS Medical', tkdn:'44,00%', vendor:'PT Karya Medika Indonesia', dpp:38000000, rate:0.11, priceSrc:'page',
+   sug:'Katalog & Harga', senders:[{n:'Pak Dimas', src:'WhatsApp · Grup Vendor', t:'Baru saja'}], text:'Blood warmer portabel untuk transfusi, 4 slot kantong, akurasi suhu 0,5 derajat.'},
+  {kind:'link', sub:'maps', title:'Klinik Pratama Sehat Sentosa', url:'https://maps.google.com/?q=-7.55,110.82', address:'Jl. Ahmad Yani No. 9, Surakarta', rating:'4,6 (88 ulasan)', hours:'Buka · tutup 20.00',
+   sug:'Lokasi Survei', senders:[{n:'Bu Reri', src:'WhatsApp · Pribadi', t:'Baru saja'}], text:'Klinik calon lokasi pemasangan unit hematology.'},
+  {kind:'file', sub:'pdf', title:'Penawaran_Filter_Leukosit_PO-0412.pdf', size:'1,9 MB', hash:'4b19c0e2…812f',
+   sug:'Katalog & Harga', senders:[{n:'Procurement', src:'Outlook · Email', t:'Baru saja'}], text:'Penawaran resmi filter leukosit, nomor PO 0412, berlaku 30 hari.'}
+];
+let demoI = 0;
+let trashSeq = [];
+
+/* ============ state ============ */
+const S = {
+  tab:'home', sub:null, showSender:true, arsipFolder:null, arsipType:'all', query:'', skind:'all',
+  recent:['BBS','PPN'], sheetFn:null, lastDel:null, lastFolder:'Pengadaan Alkes',
+  health:{notif:true, folder:true, battery:false}, backup:false,
+  pc:{on:false, until:0, pin:'482 190'},
+  rules:{ apps:{wa:true, wab:true, outlook:true}, mode:'izin',
+    src:[{n:'Pak Hendra',t:'Kontak',s:'izin'},{n:'Bu Reri',t:'Kontak',s:'izin'},{n:'Grup Tim Alkes',t:'Grup',s:'izin'},{n:'Grup Arisan RT 05',t:'Grup',s:'abaikan'},{n:'Grup Keluarga Besar',t:'Grup',s:'abaikan'}],
+    kw:['Penawaran','Invoice','Spesifikasi','PO','Katalog'] },
+  ob:0
+};
+const live = () => items.filter(i => !i.del);
+const total = it => it.dpp + Math.round(it.dpp * it.rate);
+const STAT = {baru:{l:'Baru', c:'#38bdf8'}, proses:{l:'Diproses', c:'#fbbf24'}, selesai:{l:'Selesai', c:'#34d399'}};
+function tinfo(it){
+  return ({
+    inaproc:{l:'INAPROC', c:'#38bdf8', i:'link'}, maps:{l:'Google Maps', c:'#34d399', i:'pin'}, web:{l:'Web', c:'#a5b4fc', i:'link'},
+    pdf:{l:'PDF', c:'#f472b6', i:'file'}, xlsx:{l:'Excel', c:'#86efac', i:'file'}, ocr:{l:'Foto · Scan', c:'#fb923c', i:'camera'}
+  })[it.sub] || {l:'Berkas', c:'#a3b1c6', i:'file'};
+}
+function fcolor(n){ const f = folders.find(x => x.n === n); return f ? f.c : '#a3b1c6'; }
+function hl(raw, q){
+  raw = raw == null ? '' : String(raw);
+  q = (q || '').trim();
+  if(!q) return esc(raw);
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+  let out = '', last = 0, m;
+  while((m = re.exec(raw))){
+    if(m[0] === ''){ re.lastIndex++; continue; }
+    out += esc(raw.slice(last, m.index)) + '<mark>' + esc(m[0]) + '</mark>';
+    last = m.index + m[0].length;
+  }
+  return out + esc(raw.slice(last));
+}
+function senderTxt(it){
+  if(it.clean || !it.senders.length) return 'Arsip bersih · tanpa pengirim';
+  if(!S.showSender) return 'Pengirim disembunyikan';
+  const s = it.senders[0];
+  return esc(s.n) + (it.senders.length > 1 ? ' +' + (it.senders.length - 1) : '') + ' · ' + esc(s.src.split(' · ')[0]) + ' · ' + esc(s.t);
+}
+function subline(it, q){
+  if(it.sub === 'inaproc') return '<b>' + fmt(total(it)) + '</b> <span style="color:var(--di)">sudah termasuk PPN</span>';
+  if(it.sub === 'maps') return hl(it.address, q) + '<br>' + esc(it.hours);
+  if(it.sub === 'web') return esc(it.url.replace(/^https?:\/\//, '').slice(0, 42));
+  return esc(it.size) + (it.sub === 'ocr' ? ' · teks terbaca otomatis' : '');
+}
+
+/* ============ search ============ */
+function searchFields(it){
+  const f = [['judul', it.title], ['isi halaman / dokumen', it.text], ['alamat link', it.url], ['merek', it.brand], ['penyedia', it.vendor], ['alamat', it.address], ['folder', it.folder]];
+  if(S.showSender && !it.clean) it.senders.forEach(s => f.push(['pengirim', s.n]));
+  if(it.sub === 'inaproc') f.push(['rincian harga', 'PPN DPP harga total TKDN']);
+  return f;
+}
+function doSearch(){
+  const q = S.query.trim().toLowerCase();
+  if(!q) return [];
+  const out = [];
+  live().filter(i => i.folder !== null).forEach(it => {
+    if(S.skind === 'link' && it.kind !== 'link') return;
+    if(S.skind === 'file' && it.kind !== 'file') return;
+    for(const [w, v] of searchFields(it)){
+      if(v && String(v).toLowerCase().includes(q)){
+        let snip = '';
+        if(w === 'isi halaman / dokumen'){
+          const k = String(v).toLowerCase().indexOf(q);
+          snip = (k > 30 ? '…' : '') + String(v).slice(Math.max(0, k - 30), k + 60) + (k + 60 < String(v).length ? '…' : '');
+        }
+        out.push({it, w, snip});
+        return;
+      }
+    }
+  });
+  return out;
+}
+
+/* ============ cards ============ */
+function card(it, q){
+  const t = tinfo(it), s = STAT[it.status];
+  return `<article class="card" data-a="open" data-id="${it.id}">
+    <div class="ic" style="--c:${t.c}">${svg(t.i)}</div>
+    <div class="cb">
+      <div class="ctop"><span class="tl" style="color:${t.c}">${t.l}</span>${it.folder ? `<span class="ft">${esc(it.folder)}</span>` : ''}${it.changed ? '<span class="chg">⚡ Harga berubah</span>' : ''}</div>
+      <div class="ct">${hl(it.title, q)}</div>
+      <div class="cs">${subline(it, q)}</div>
+      <div class="cf"><span class="st" style="--c:${s.c}">${s.l}</span>${it.remind ? `<span style="color:var(--wa)">${'🔔 ' + esc(it.remind)}</span>` : ''}<span>${senderTxt(it)}</span></div>
+    </div>
+    <button class="ib" data-a="share" data-id="${it.id}" aria-label="Kirim">${svg('share')}</button>
+  </article>`;
+}
+function inboxCard(it){
+  const t = tinfo(it);
+  return `<div class="ibx">
+    <div class="head" data-a="open" data-id="${it.id}">
+      <div class="ic" style="--c:${t.c}">${svg(t.i)}</div>
+      <div class="cb"><div class="ctop"><span class="tl" style="color:${t.c}">${t.l}</span></div>
+        <div class="ct">${esc(it.title)}</div>
+        <div class="cs">${subline(it, '')}</div>
+        <div class="cf"><span>${senderTxt(it)}</span></div></div>
+    </div>
+    <div class="acts">
+      ${it.sug ? `<button class="btn pri fl sm" data-a="accept" data-id="${it.id}">${svg('check')} Simpan ke ${esc(it.sug)}</button>` : ''}
+      <button class="btn sm ${it.sug ? '' : 'fl'}" data-a="pick" data-id="${it.id}">${svg('folder')} ${it.sug ? 'Lain' : 'Pilih folder'}</button>
+      <button class="btn sm dan" style="padding:0 12px" data-a="trash" data-id="${it.id}" aria-label="Buang">${svg('x')}</button>
+    </div>
+  </div>`;
+}
+
+/* ============ views ============ */
+function vHome(){
+  const inbox = live().filter(i => i.folder === null);
+  const chg = live().filter(i => i.changed && i.folder !== null);
+  const act = live().filter(i => i.folder !== null && i.status !== 'selesai').sort((a, b) => (b.remind ? 1 : 0) - (a.remind ? 1 : 0)).slice(0, 4);
+  const issues = Object.values(S.health).filter(v => !v).length;
+  let h = `<button class="status-bar ${issues ? 'warn' : ''}" data-a="health"><span class="dot"></span>
+    <span class="tx">${issues ? issues + ' hal perlu diperbaiki agar tidak ada yang terlewat' : 'Penangkapan otomatis aktif'}
+    <span class="sub">${issues ? 'Ketuk untuk memperbaiki' : 'Terakhir menangkap: ' + (inbox[0] ? inbox[0].senders[0].t : '07.40') + ' · semua izin lengkap'}</span></span>${svg('chev')}</button>`;
+  if(inbox.length){
+    h += `<div class="sec"><h2>Kotak Masuk <span class="cnt">${inbox.length}</span></h2>${inbox.some(i => i.sug) ? '<button class="lnk" data-a="acceptAll">Simpan semua sesuai saran</button>' : ''}</div>`;
+    h += `<p class="muted" style="font-size:12.5px;margin:-4px 0 10px">Hasil tangkapan otomatis. Satu ketukan untuk merapikan.</p>` + inbox.map(inboxCard).join('');
+  }
+  if(chg.length){
+    h += `<div class="sec"><h2>${svg('bolt')} Harga berubah <span class="cnt" style="background:var(--wabg);color:var(--wa)">${chg.length}</span></h2></div>` + chg.map(i => card(i, '')).join('');
+  }
+  if(act.length){
+    h += `<div class="sec"><h2>Perlu ditindaklanjuti <span class="cnt">${act.length}</span></h2></div>` + act.map(i => card(i, '')).join('');
+  }
+  if(!inbox.length && !chg.length && !act.length){
+    h += `<div class="empty"><div class="big">${svg('check')}</div><b>Semua sudah beres</b><br>Tidak ada yang menunggu. Link dan file kerja baru akan muncul di sini otomatis.</div>`;
+  }
+  return h;
+}
+function vArsip(){
+  const L = live().filter(i => i.folder !== null);
+  if(!S.arsipFolder){
+    let h = `<div class="grid">
+      <button class="fold" data-a="folder" data-v="*"><div class="fi" style="--c:#38bdf8">${svg('list')}</div><div><div class="fn">Semua arsip</div><div class="fc">${L.length} item</div></div></button>`;
+    folders.forEach(f => {
+      h += `<button class="fold" data-a="folder" data-v="${esc(f.n)}"><div class="fi" style="--c:${f.c}">${svg('folder')}</div><div><div class="fn">${esc(f.n)}</div><div class="fc">${L.filter(i => i.folder === f.n).length} item</div></div></button>`;
+    });
+    h += `<button class="fold add" data-a="newFolder">${svg('plus')} Folder baru</button></div>`;
+    h += `<div class="gl">Terakhir diubah</div>` + L.slice(0, 3).map(i => card(i, '')).join('');
+    return h;
+  }
+  const inF = S.arsipFolder === '*' ? L : L.filter(i => i.folder === S.arsipFolder);
+  const cnt = {all:inF.length, link:inF.filter(i => i.kind === 'link').length, file:inF.filter(i => i.kind === 'file').length, clean:inF.filter(i => i.clean).length};
+  const list = inF.filter(i => S.arsipType === 'all' || (S.arsipType === 'clean' ? i.clean : i.kind === S.arsipType));
+  const tp = [['all','Semua'],['link','Link'],['file','File'],['clean','Mandiri']];
+  return `<div class="row-scroll" style="margin-bottom:12px">${tp.map(([k, l]) => `<button class="chip ${S.arsipType === k ? 'on' : ''}" data-a="atype" data-v="${k}">${l} <span class="n">${cnt[k]}</span></button>`).join('')}</div>`
+    + (list.length ? list.map(i => card(i, '')).join('') : `<div class="empty">Belum ada item di sini.<br>Pindahkan dari Kotak Masuk atau tambah dengan tombol +.</div>`);
+}
+function vSearch(){
+  const kinds = [['all','Semua'],['link','Link'],['file','File']];
+  return `<div class="sbox">${svg('search')}<input id="q" data-in="q" type="search" placeholder="Cari judul, merek, isi halaman, isi foto…" value="${esc(S.query)}" autocomplete="off" />${S.query ? `<button class="x" data-a="clearQ">${svg('x')}</button>` : ''}</div>
+    <div class="row-scroll" style="margin-bottom:12px">${kinds.map(([k, l]) => `<button class="chip ${S.skind === k ? 'on' : ''}" data-a="skind" data-v="${k}">${l}</button>`).join('')}</div>
+    <div id="results">${resultsHtml()}</div>`;
+}
+function resultsHtml(){
+  const q = S.query.trim();
+  if(!q){
+    return `<div class="gl" style="margin-top:6px">Pencarian terakhir</div><div class="row-scroll" style="flex-wrap:wrap;overflow:visible">${S.recent.map(r => `<button class="chip" data-a="recent" data-v="${esc(r)}">${svg('clock')} ${esc(r)}</button>`).join('')}</div>
+    <div class="gl">Coba cari</div><div class="row-scroll" style="flex-wrap:wrap;overflow:visible">${['BBS','PPN','Maps','Hendra','SN-2026'].map(r => `<button class="chip" data-a="recent" data-v="${r}">${r}</button>`).join('')}</div>
+    <div class="hint" style="margin-top:18px"><b style="color:var(--tx)">Pencarian sampai ke dalam isi.</b><br>Mencari di judul, isi halaman web, isi dokumen, dan teks di dalam foto atau surat jalan. Semuanya bekerja tanpa internet.</div>`;
+  }
+  const r = doSearch();
+  if(!r.length) return `<div class="empty">Tidak ada hasil untuk <b>“${esc(q)}”</b>.<br>Coba kata lain, atau cek filter di atas.</div>`;
+  return `<p class="muted" style="font-size:12.5px;margin-bottom:10px">${r.length} hasil</p>` + r.map(({it, w, snip}) => {
+    const c = card(it, q);
+    const why = `<div class="cs" style="margin-top:6px;padding:7px 9px;background:var(--in);border-radius:10px"><span class="why">cocok di ${esc(w)}</span>${snip ? hl(snip, q) : ''}</div>`;
+    return c.replace('<div class="cf">', why.replace(/\$/g, '$$$$') + '<div class="cf">');
+  }).join('');
+}
+function vMore(){
+  if(S.sub === 'rules') return vRules();
+  if(S.sub === 'trash') return vTrash();
+  const issues = Object.values(S.health).filter(v => !v).length;
+  const tr = items.filter(i => i.del).length;
+  const row = (ic, t, s, a, rt) => `<button class="lrow" data-a="${a}"><div class="li">${svg(ic)}</div><div class="lt"><b>${t}</b><span>${s}</span></div><div class="rt">${rt || svg('chev')}</div></button>`;
+  return `<div class="gl" style="margin-top:2px">Penangkapan</div>`
+    + row('shield', 'Kesehatan penangkapan', 'Izin, folder WhatsApp, dan hemat baterai', 'health', `<span class="badge ${issues ? 'wa' : 'ok'}">${issues ? issues + ' perlu dicek' : 'Aman'}</span>`)
+    + row('list', 'Aturan sumber', 'Siapa dan kata kunci apa yang ditangkap', 'rules')
+    + `<div class="gl">Berbagi & cadangan</div>`
+    + row('pc', 'Koneksi PC', S.pc.on ? 'Aktif · akan mati otomatis' : 'Mati · tidak memakai baterai', 'pc', `<span class="badge ${S.pc.on ? 'ok' : 'off'}">${S.pc.on ? 'Aktif' : 'Mati'}</span>`)
+    + `<button class="lrow" data-a="backTog"><div class="li">${svg('cloud')}</div><div class="lt"><b>Cadangan ke Google Drive</b><span>Hanya saat HP di-charge dan Wi-Fi</span></div><div class="swt ${S.backup ? 'on' : ''}"></div></button>`
+    + row('trash', 'Sampah', 'Dihapus permanen setelah 30 hari', 'trashView', `<span class="badge off">${tr}</span>`)
+    + `<div class="gl">Bantuan</div>`
+    + row('sparkle', 'Panduan awal', 'Atur izin dalam 3 langkah', 'onboard')
+    + `<div class="note" style="margin-top:10px"><b style="color:var(--tx)">Cara tercepat menyimpan:</b> tekan lama pesan di WhatsApp, pilih Teruskan atau Bagikan, lalu pilih WorkVault. Itu jalur paling andal.</div>`
+    + `<div class="gl">Panel demo (khusus mockup)</div>
+    <div class="demo"><p>Tombol di bawah mensimulasikan kejadian nyata supaya alurnya bisa dicoba.</p>
+      <button class="btn sm full" data-a="dIn">+ Link INAPROC masuk dari WhatsApp</button>
+      <button class="btn sm full" data-a="dIgnore">+ Pesan dari Grup Arisan (diabaikan aturan)</button>
+      <button class="btn sm full" data-a="dDel">Pengirim “Hapus untuk semua”</button>
+      <button class="btn sm full" data-a="dPrice">Harga INAPROC naik</button></div>`;
+}
+function vRules(){
+  const R = S.rules;
+  return `<div class="gl" style="margin-top:2px">Tangkap dari aplikasi</div>`
+    + [['wa','WhatsApp'],['wab','WhatsApp Business'],['outlook','Outlook']].map(([k, l]) => `<button class="lrow" data-a="appTog" data-v="${k}" style="min-height:52px"><div class="lt"><b>${l}</b></div><div class="swt ${R.apps[k] ? 'on' : ''}"></div></button>`).join('')
+    + `<div class="gl">Mode penyaringan</div><div class="seg two"><button class="${R.mode === 'izin' ? 'on c1' : ''}" data-a="modeSet" data-v="izin">Sumber diizinkan</button><button class="${R.mode === 'kata' ? 'on c1' : ''}" data-a="modeSet" data-v="kata">Izin + kata kunci</button></div>`
+    + `<p class="muted" style="font-size:12.5px;margin:8px 2px 0;line-height:1.5">${R.mode === 'izin' ? 'Semua link dan file dari kontak/grup berstatus Izinkan akan ditangkap.' : 'Harus dari sumber yang diizinkan dan pesannya memuat salah satu kata kunci kerja.'}</p>`
+    + `<div class="gl">Kontak & grup</div>`
+    + R.src.map((s, i) => `<div class="srow"><div class="lt"><b>${esc(s.n)}</b><span>${s.t}</span></div><div class="seg two"><button class="${s.s === 'izin' ? 'on c3' : ''}" data-a="ruleSet" data-v="${i}:izin">Izinkan</button><button class="${s.s === 'abaikan' ? 'on c4' : ''}" data-a="ruleSet" data-v="${i}:abaikan">Abaikan</button></div></div>`).join('')
+    + `<div class="gl">Kata kunci kerja</div><div class="kw">${R.kw.map((k, i) => `<span class="chip">${esc(k)}<button data-a="kwDel" data-v="${i}" aria-label="Hapus">${svg('x')}</button></span>`).join('')}<button class="chip on" data-a="kwAdd">+ Tambah</button></div>`;
+}
+function vTrash(){
+  const t = items.filter(i => i.del);
+  if(!t.length) return `<div class="empty"><div class="big">${svg('trash')}</div>Sampah kosong.</div>`;
+  return `<p class="muted" style="font-size:12.5px;margin-bottom:12px">Item di sini bisa dipulihkan sampai 30 hari.</p>`
+    + t.map(i => { const tt = tinfo(i); return `<div class="ibx" style="border-color:var(--bd)"><div class="head"><div class="ic" style="--c:${tt.c}">${svg(tt.i)}</div><div class="cb"><div class="ct">${esc(i.title)}</div><div class="cs">${i.del.days} hari lagi sebelum dihapus permanen</div></div></div>
+      <div class="acts"><button class="btn sm fl" data-a="restore" data-id="${i.id}">${svg('refresh')} Pulihkan</button><button class="btn sm dan" data-a="purge" data-id="${i.id}">Hapus permanen</button></div></div>`; }).join('')
+    + `<button class="btn dan full" style="margin-top:6px" data-a="emptyTrash">Kosongkan sampah</button>`;
+}
+
+/* ============ shell render ============ */
+const TITLES = {arsip:'Arsip', cari:'Cari', more:'Lainnya'};
+function renderTop(){
+  let l;
+  if(S.tab === 'home') l = '<div class="logo">W</div><h1>WorkVault</h1>';
+  else if(S.tab === 'arsip' && S.arsipFolder) l = `<button class="back" data-a="arsipBack">${svg('back')}</button><h1>${S.arsipFolder === '*' ? 'Semua arsip' : esc(S.arsipFolder)}</h1>`;
+  else if(S.tab === 'more' && S.sub) l = `<button class="back" data-a="subBack">${svg('back')}</button><h1>${S.sub === 'rules' ? 'Aturan sumber' : 'Sampah'}</h1>`;
+  else l = `<h1>${TITLES[S.tab]}</h1>`;
+  $('#top').innerHTML = l + `<button class="eye ${S.showSender ? '' : 'on'}" data-a="eye" aria-label="Tampilkan atau sembunyikan nama pengirim">${svg(S.showSender ? 'eye' : 'eyeoff')} ${S.showSender ? 'Pengirim' : 'Disembunyikan'}</button>`;
+}
+function renderNav(){
+  const inboxN = live().filter(i => i.folder === null).length;
+  const iss = Object.values(S.health).filter(v => !v).length;
+  const nv = (k, ic, l, b, w) => `<button class="nv ${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}">${svg(ic)}<span>${l}</span>${b ? `<i class="bd ${w ? 'w' : ''}">${b}</i>` : ''}</button>`;
+  $('#nav').innerHTML = nv('home','home','Beranda', inboxN) + nv('arsip','folder','Arsip') + `<button class="fab" data-a="add" aria-label="Tambah">${svg('plus')}</button>` + nv('cari','search','Cari') + nv('more','more','Lainnya', iss, true);
+}
+function render(keepScroll){
+  const sc = $('#screen'), y = sc.scrollTop;
+  renderTop(); renderNav();
+  sc.innerHTML = ({home:vHome, arsip:vArsip, cari:vSearch, more:vMore})[S.tab]();
+  sc.scrollTop = keepScroll ? y : 0;
+  if(S.sheetFn && $('#sheetwrap').classList.contains('open')){ const s = $('#sheet'), sy = s.scrollTop; s.innerHTML = S.sheetFn(); s.scrollTop = sy; }
+}
+function showSheet(fn){ S.sheetFn = fn; $('#sheet').innerHTML = fn(); $('#sheet').scrollTop = 0; $('#sheetwrap').classList.add('open'); }
+function showStatic(html){ S.sheetFn = null; $('#sheet').innerHTML = html; $('#sheet').scrollTop = 0; $('#sheetwrap').classList.add('open'); }
+function closeSheet(){ $('#sheetwrap').classList.remove('open'); S.sheetFn = null; }
+function showDlg(html){ $('#dlg').innerHTML = html; $('#dlgwrap').classList.add('open'); }
+function closeDlg(){ $('#dlgwrap').classList.remove('open'); }
+let toastT;
+function toast(msg, undo){
+  $('#toastTx').textContent = msg; $('#toastUndo').style.display = undo ? '' : 'none'; S.undoFn = undo || null;
+  $('#toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('#toast').classList.remove('show'), undo ? 5500 : 3200);
+}
+const sheetHead = t => `<div class="grab"></div><div class="sh"><h3>${t}</h3><button class="xb" data-a="closeSheet" aria-label="Tutup">${svg('x')}</button></div>`;
+
+/* ============ detail ============ */
+function sparkSvg(h){
+  if(h.length < 2) return '';
+  const w = 280, hh = 54, vs = h.map(x => x.v), mn = Math.min(...vs), mx = Math.max(...vs), r = mx - mn || 1;
+  const pts = h.map((x, i) => [i * (w - 16) / (h.length - 1) + 8, hh - 10 - ((x.v - mn) / r) * (hh - 22)]);
+  return `<svg viewBox="0 0 ${w} ${hh}" style="width:100%;height:54px"><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 4.5 : 3}" fill="${i === pts.length - 1 ? '#34d399' : '#38bdf8'}"/>`).join('')}</svg>
+  <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--di)">${h.map(x => `<span>${esc(x.d)}</span>`).join('')}</div>`;
+}
+function detail(id){
+  const it = items.find(i => i.id === id); if(!it) return '';
+  const t = tinfo(it);
+  let typeBlock = '';
+  if(it.sub === 'inaproc'){
+    const tot = total(it), ppn = Math.round(it.dpp * it.rate);
+    typeBlock = `<div class="box">
+      <div class="pr"><span>Merek · TKDN</span><b style="color:var(--tx)">${esc(it.brand)} · ${esc(it.tkdn)}</b></div>
+      <div class="pr"><span>Penyedia</span><b style="color:var(--tx);text-align:right">${esc(it.vendor)}</b></div>
+      <div class="pr" style="margin-top:4px"><span>Harga sebelum PPN (DPP)</span><span>${fmt(it.dpp)}</span></div>
+      <div class="pr"><span>PPN (${Math.round(it.rate * 100)}%)</span><span>${fmt(ppn)}</span></div>
+      <div class="pr tot"><span>Total + PPN</span><span>${fmt(tot)}</span></div>
+      <div class="src ${it.priceSrc === 'page' ? 'ok' : 'es'}">${it.priceSrc === 'page' ? '✓ Angka dibaca langsung dari halaman' : '≈ Estimasi: dihitung otomatis dari satu harga di halaman'}</div>
+      ${it.changed ? `<div class="pr" style="color:var(--wa)"><span>Sebelumnya ${fmt(it.prev)}</span><b>${tot > it.prev ? '▲ naik' : '▼ turun'} ${fmt(Math.abs(tot - it.prev))}</b></div>` : ''}
+      ${sparkSvg(it.hist)}
+    </div>
+    <div style="display:flex;gap:8px"><button class="btn sm fl" data-a="refreshPrice" data-id="${id}">${svg('refresh')} Cek harga sekarang</button><button class="btn sm fl" data-a="copySum" data-id="${id}">${svg('copy')} Salin ringkasan</button></div>
+    <p class="muted" style="font-size:12px;margin-top:-6px">Terakhir dicek: ${esc(it.checked)} · otomatis 1x sehari saat Wi-Fi dan di-charge.</p>`;
+  } else if(it.sub === 'maps'){
+    typeBlock = `<div class="box"><div class="pr"><span>Alamat</span><span style="color:var(--tx);text-align:right">${esc(it.address)}</span></div><div class="pr"><span>Rating</span><span style="color:var(--tx)">⭐ ${esc(it.rating)}</span></div><div class="pr"><span>Jam</span><span style="color:var(--tx)">${esc(it.hours)}</span></div></div>`;
+  } else if(it.kind === 'file'){
+    typeBlock = `<div class="box"><div class="pr"><span>Ukuran</span><span style="color:var(--tx)">${esc(it.size)}</span></div><div class="pr"><span>Salinan di brankas</span><span style="color:var(--ok)">✓ Aman · ${esc(it.hash)}</span></div></div>`;
+  } else {
+    typeBlock = `<div class="box"><div class="pr"><span>Alamat</span><span style="color:var(--pr);word-break:break-all;text-align:right">${esc(it.url)}</span></div></div>`;
+  }
+  const dup = it.senders.length > 1 && it.kind === 'file' ? `<div class="note">File yang sama dikirim ${it.senders.length}x. Fisiknya hanya disimpan sekali, jadi hemat ${esc(it.size)}.</div>` : '';
+  const hist = it.clean ? `<div class="note">Arsip mandiri: jejak pengirim sudah dihapus permanen.</div>` :
+    (S.showSender ? `<div class="hist">${it.senders.map(s => `<div class="h"><span><b>${esc(s.n)}</b><br>${esc(s.src)}</span><span>${esc(s.t)}</span></div>`).join('')}</div>` : `<div class="note w">Nama pengirim sedang disembunyikan (tombol mata di atas).</div>`);
+  return sheetHead(`<span style="color:${t.c}">${t.l}</span>`) + `
+    <div style="display:flex;gap:10px;align-items:flex-start"><div class="ct" style="font-size:17px;flex:1;-webkit-line-clamp:4">${esc(it.title)}</div><button class="ib" style="margin:-6px 0 0" data-a="rename" data-id="${id}" aria-label="Ubah nama">${svg('edit')}</button></div>
+    <div style="display:flex;gap:8px"><button class="btn pri fl" data-a="openLink" data-id="${id}">${svg('open')} Buka</button><button class="btn fl" data-a="share" data-id="${id}">${svg('share')} Kirim</button></div>
+    <div class="fld"><label>Status tindak lanjut</label><div class="seg">${['baru','proses','selesai'].map((k, i) => `<button class="${it.status === k ? 'on c' + (i + 1) : ''}" data-a="status" data-id="${id}" data-v="${k}">${STAT[k].l}</button>`).join('')}</div></div>
+    <div class="fld"><label>Pengingat</label><div class="row-scroll">${it.remind ? `<span class="chip on">${svg('bell')} ${esc(it.remind)}</span><button class="chip" data-a="remind" data-id="${id}" data-v="">Hapus</button>` : ['Besok, 09.00','3 hari lagi','Minggu depan'].map(r => `<button class="chip" data-a="remind" data-id="${id}" data-v="${r}">${svg('bell')} ${r}</button>`).join('')}</div></div>
+    ${typeBlock}
+    <div class="fld"><label>Folder</label><select class="inp" data-in="folder" data-id="${id}">${it.folder === null ? '<option value="" selected>Kotak Masuk (belum dipilah)</option>' : ''}${folders.map(f => `<option ${it.folder === f.n ? 'selected' : ''}>${esc(f.n)}</option>`).join('')}</select></div>
+    <div class="fld"><label>Asal dan riwayat</label>${hist}${dup}</div>
+    <details><summary>Teks yang diindeks untuk pencarian<span>${svg('chev')}</span></summary><p>${esc(it.text)}</p></details>
+    <div style="display:flex;gap:8px">${it.clean ? '' : `<button class="btn sm fl" data-a="anon" data-id="${id}">${svg('shield')} Jadikan mandiri</button>`}<button class="btn sm dan fl" data-a="trash" data-id="${id}">${svg('trash')} Hapus</button></div>`;
+}
+
+/* ============ dialogs ============ */
+function confirmDlg(title, msg, ok, danger, cb){
+  window._cb = cb;
+  showDlg(`<div class="grab"></div><h3>${title}</h3><p class="muted" style="line-height:1.5;font-size:13.5px">${msg}</p><div style="display:flex;gap:8px"><button class="btn fl" data-a="closeDlg">Batal</button><button class="btn fl ${danger ? 'dan' : 'pri'}" data-a="dlgOk">${ok}</button></div>`);
+}
+function askDlg(title, val, ph, cb){
+  window._cb = cb;
+  showDlg(`<div class="grab"></div><h3>${title}</h3><input id="askIn" class="inp" value="${esc(val)}" placeholder="${esc(ph)}" /><div style="display:flex;gap:8px"><button class="btn fl" data-a="closeDlg">Batal</button><button class="btn pri fl" data-a="dlgAsk">Simpan</button></div>`);
+  setTimeout(() => { const e = $('#askIn'); if(e){ e.focus(); e.select(); } }, 50);
+}
+function pickFolder(id){
+  showDlg(`<div class="grab"></div><h3>Simpan ke folder</h3>${folders.map(f => `<button class="opt" style="min-height:56px" data-a="pickTo" data-id="${id}" data-v="${esc(f.n)}"><div class="li" style="color:${f.c}">${svg('folder')}</div><b>${esc(f.n)}</b></button>`).join('')}<button class="opt" style="min-height:56px;border-style:dashed" data-a="pickNew" data-id="${id}"><div class="li">${svg('plus')}</div><b>Folder baru…</b></button>`);
+}
+function shareDlg(id){
+  const it = items.find(i => i.id === id);
+  showDlg(`<div class="grab"></div><h3>Kirim ke…</h3>
+    <button class="opt rec" data-a="shareGo" data-id="${id}" data-v="clean"><div class="li">${svg('shield')}</div><div><b>Kirim bersih <span class="badge ok">Disarankan</span></b><span>Tanpa nama pengirim dan data tersembunyi dokumen (penulis, lokasi foto). Arsip aslinya tidak berubah.</span></div></button>
+    <button class="opt" data-a="shareGo" data-id="${id}" data-v="asli"><div class="li">${svg('share')}</div><div><b>Kirim apa adanya</b><span>${it.kind === 'link' ? 'Kirim link asli.' : 'Kirim file asli beserta datanya.'}</span></div></button>
+    <button class="btn full ghost" data-a="closeDlg">Batal</button>`);
+}
+
+/* ============ add flows ============ */
+function addSheet(){
+  showStatic(sheetHead('Tambah ke brankas') + `
+    <div class="clipban"><div class="t"><b>Link terdeteksi di clipboard</b><i>katalog.inaproc.id/produk/662009871</i></div><button class="btn sm pri" data-a="clipSave">Simpan</button></div>
+    <div class="note"><b style="color:var(--tx)">Cara tercepat:</b> di WhatsApp tekan lama pesan, pilih Bagikan, lalu pilih WorkVault. Link dan file langsung masuk Kotak Masuk.</div>
+    <div class="addg">
+      <button class="opt" data-a="addLink"><div class="li">${svg('link')}</div><div><b>Tempel link</b><span>INAPROC, Maps, Drive, web</span></div></button>
+      <button class="opt" data-a="addScan"><div class="li">${svg('camera')}</div><div><b>Foto dan scan</b><span>Teks terbaca otomatis</span></div></button>
+      <button class="opt" data-a="addFile"><div class="li">${svg('upload')}</div><div><b>Pilih file</b><span>Dari penyimpanan HP</span></div></button>
+      <button class="opt" data-a="addChat"><div class="li">${svg('chat')}</div><div><b>Impor chat WA lama</b><span>File .txt hasil Ekspor Chat</span></div></button>
+    </div>`);
+}
+function linkForm(){
+  showStatic(sheetHead('Tempel link') + `
+    <div class="fld"><label>Alamat link</label><input id="lkUrl" class="inp" data-in="lkUrl" type="url" placeholder="https://…" autocomplete="off" /><div id="lkDet" class="muted" style="font-size:12.5px;min-height:18px"></div></div>
+    <div class="fld"><label>Nama (boleh kosong, diisi otomatis)</label><input id="lkName" class="inp" placeholder="Contoh: Katalog Blood Warmer" /></div>
+    <div class="fld"><label>Folder</label><select id="lkFolder" class="inp">${folders.map(f => `<option ${f.n === S.lastFolder ? 'selected' : ''}>${esc(f.n)}</option>`).join('')}</select></div>
+    <button class="btn pri full" data-a="saveLink">Simpan</button>`);
+  setTimeout(() => { const e = $('#lkUrl'); if(e) e.focus(); }, 60);
+}
+function addItem(o, toast_){
+  const it = Object.assign({id:'n' + (++uid), status:'baru', remind:null, clean:false, folder:null, hist:[], checked:'Baru saja'}, o);
+  if(it.sub === 'inaproc' && !it.hist.length) it.hist = [{d:'Kini', v:total(it)}];
+  items.unshift(it); return it;
+}
+function pcSheet(){
+  const on = S.pc.on, rem = Math.max(0, Math.round((S.pc.until - Date.now()) / 1000));
+  let qr = ''; { let seed = 7, g = ''; const N = 25, c = 5.2; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for(let y = 0; y < N; y++) for(let x = 0; x < N; x++){
+      const f = (x < 7 && y < 7) || (x > N - 8 && y < 7) || (x < 7 && y > N - 8);
+      if(f){ const lx = x % (N - 7), ly = y % (N - 7); const fx = x < 7 ? x : x - (N - 7), fy = y < 7 ? y : y - (N - 7); const on_ = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4); if(on_) g += `<rect x="${x * c}" y="${y * c}" width="${c}" height="${c}"/>`; }
+      else if(rnd() > .52) g += `<rect x="${x * c}" y="${y * c}" width="${c}" height="${c}"/>`;
+    }
+    qr = `<svg class="qr" viewBox="0 0 ${N * c} ${N * c}" fill="#0b0f17">${g}</svg>`; }
+  return sheetHead('Koneksi PC') + `
+    <button class="lrow" data-a="pcToggle" style="margin:0"><div class="li">${svg('pc')}</div><div class="lt"><b>${on ? 'Koneksi aktif' : 'Koneksi mati'}</b><span>${on ? 'Server lokal menyala' : 'Tidak memakai baterai sama sekali'}</span></div><div class="swt ${on ? 'on' : ''}"></div></button>
+    ${on ? `<div class="box" style="align-items:center;gap:10px"><span class="muted" style="font-size:12.5px">Buka di browser PC (Wi-Fi yang sama)</span><b style="color:var(--pr);font-size:15px">http://192.168.1.14:8080</b>${qr}<span class="muted" style="font-size:12.5px">Masukkan kode ini di PC</span><div class="pin">${S.pc.pin}</div></div>
+    <div class="note w" id="pcTimer">Mati otomatis dalam ${Math.floor(rem / 60)}:${String(rem % 60).padStart(2, '0')}</div>
+    <div style="display:flex;gap:8px"><button class="btn sm fl" data-a="pcExtend">+10 menit</button><button class="btn sm fl" data-a="pcRecv">${svg('pc')} Simulasi terima file</button></div>`
+    : `<div class="hint">Nyalakan hanya saat perlu memindah file antara HP dan PC. Sambungan dilindungi kode sekali pakai dan mati otomatis dalam 10 menit.</div><button class="btn pri full" data-a="pcToggle">Nyalakan koneksi PC</button>`}`;
+}
+setInterval(() => {
+  if(!S.pc.on) return;
+  const rem = Math.round((S.pc.until - Date.now()) / 1000);
+  if(rem <= 0){ S.pc.on = false; toast('Koneksi PC dimatikan otomatis untuk menghemat baterai'); render(true); if($('#sheetwrap').classList.contains('open') && !S.sheetFn) pcOpen(); return; }
+  const e = $('#pcTimer'); if(e) e.textContent = 'Mati otomatis dalam ' + Math.floor(rem / 60) + ':' + String(rem % 60).padStart(2, '0');
+}, 1000);
+function pcOpen(){ showStatic(pcSheet()); }
+function healthSheet(){
+  const H = S.health;
+  const row = (k, t, ok, bad, btn) => `<div class="chk"><div class="ci ${H[k] ? 'ok' : 'no'}">${svg(H[k] ? 'check' : 'x')}</div><div style="flex:1"><b>${t}</b><span>${H[k] ? ok : bad}</span>${H[k] ? '' : `<div style="margin-top:8px"><button class="btn sm pri" data-a="fix" data-v="${k}">${btn}</button></div>`}</div></div>`;
+  return sheetHead('Kesehatan penangkapan') + `
+    ${row('notif','Akses notifikasi','Link dari WhatsApp dan Outlook bisa langsung ditangkap.','Tanpa ini link tidak bisa ditangkap otomatis.','Izinkan')}
+    ${row('folder','Akses folder file WhatsApp','File baru dari WhatsApp disalin otomatis ke brankas.','File WhatsApp tidak bisa disalin otomatis.','Pilih folder')}
+    ${row('battery','Bebas dari penghematan baterai','HP tidak mematikan WorkVault di latar belakang.','Banyak HP (Xiaomi, Oppo, Samsung) mematikan aplikasi diam-diam, dan itu membuat link terlewat. Atur WorkVault sebagai “Tanpa batasan”.','Atur sekarang')}
+    <div class="box"><div class="pr"><span>Ukuran brankas</span><b style="color:var(--tx)">128 MB</b></div><div class="pr"><span>Hemat dari file kembar</span><b style="color:var(--ok)">14 MB</b></div><div class="pr"><span>Pengecekan harga berikutnya</span><b style="color:var(--tx)">Malam ini · Wi-Fi + charge</b></div></div>`;
+}
+function onboard(){
+  const st = [
+    ['bell','Izinkan membaca notifikasi','WorkVault hanya mengambil link dan nama pengirim dari notifikasi WhatsApp dan Outlook, lalu menyimpannya di HP ini. Tidak ada yang dikirim keluar.','Izinkan'],
+    ['folder','Pilih folder file WhatsApp','Supaya file baru otomatis disalin ke brankas, termasuk bila pengirim menghapusnya.','Pilih folder'],
+    ['battery','Jangan biarkan HP mematikan WorkVault','Satu pengaturan sekali jalan agar tidak ada link terlewat. Penggunaan baterai tetap sangat kecil.','Atur sekarang']
+  ];
+  const [ic, t, d, b] = st[S.ob];
+  return `<div class="grab"></div><div class="dots">${st.map((_, i) => `<i class="${i === S.ob ? 'on' : ''}"></i>`).join('')}</div>
+    <div style="text-align:center;padding:10px 4px"><div class="ic" style="--c:#38bdf8;width:64px;height:64px;border-radius:20px;margin:0 auto 14px">${svg(ic)}</div><h3 style="font-size:18px;margin-bottom:8px">${t}</h3><p class="muted" style="line-height:1.55;font-size:13.5px">${d}</p></div>
+    <button class="btn pri full" data-a="obNext">${b}</button><button class="btn ghost full" data-a="obSkip">Nanti saja</button>`;
+}
+
+/* ============ actions ============ */
+function setFolder(it, name){ it.folder = name; S.lastFolder = name; }
+function act(a, id, v, el){
+  const it = id ? items.find(x => x.id === id) : null;
+  switch(a){
+    case 'tab': S.tab = v; S.sub = null; if(v === 'arsip') { S.arsipFolder = null; } render(); if(v === 'cari') setTimeout(() => { const e = $('#q'); if(e && !S.query) e.focus(); }, 50); break;
+    case 'eye': S.showSender = !S.showSender; toast(S.showSender ? 'Nama pengirim ditampilkan' : 'Nama pengirim disembunyikan sementara, aman untuk dipamerkan'); render(true); break;
+    case 'open': S.detailId = id; showSheet(() => detail(S.detailId)); break;
+    case 'closeSheet': closeSheet(); break;
+    case 'closeDlg': closeDlg(); break;
+    case 'dlgOk': closeDlg(); window._cb && window._cb(); break;
+    case 'dlgAsk': { const val = ($('#askIn').value || '').trim(); if(val){ closeDlg(); window._cb && window._cb(val); } break; }
+    case 'rename': askDlg('Ubah nama', it.title, 'Nama baru', val => { it.title = val; render(true); toast('Nama diperbarui'); }); break;
+    case 'status': it.status = v; render(true); break;
+    case 'remind': it.remind = v || null; render(true); if(v) toast('Pengingat dipasang: ' + v); break;
+    case 'openLink': toast(it.kind === 'link' ? 'Membuka di peramban…' : 'Membuka file di aplikasi pembaca…'); break;
+    case 'share': shareDlg(id); break;
+    case 'shareGo': closeDlg(); toast(v === 'clean' ? 'Siap dikirim bersih: tanpa nama pengirim dan data tersembunyi' : 'Membuka menu bagikan HP…'); break;
+    case 'copySum': { const tx = it.title + '\nMerek: ' + it.brand + ' (TKDN ' + it.tkdn + ')\nPenyedia: ' + it.vendor + '\nDPP: ' + fmt(it.dpp) + '\nPPN ' + Math.round(it.rate * 100) + '%: ' + fmt(Math.round(it.dpp * it.rate)) + '\nTotal: ' + fmt(total(it)) + (it.priceSrc === 'calc' ? ' (estimasi)' : '') + '\n' + it.url;
+      try{ navigator.clipboard.writeText(tx); }catch(e){} toast('Ringkasan harga disalin, siap ditempel ke chat'); break; }
+    case 'anon': confirmDlg('Hapus jejak pengirim?', 'Nama dan asal chat dihapus <b>permanen</b> dan tidak bisa dikembalikan. Kalau cuma ingin mengirim bersih, pakai tombol Kirim, tidak perlu mengubah arsip.', 'Hapus jejak', true, () => { it.clean = true; it.senders = []; render(true); toast('Sekarang menjadi arsip mandiri'); }); break;
+    case 'trash': it.del = {days:30}; S.lastDel = id; closeSheet(); render(true); toast('Dipindah ke Sampah (30 hari)', () => { delete it.del; render(true); toast('Dipulihkan'); }); break;
+    case 'restore': delete it.del; render(true); toast('Item dipulihkan'); break;
+    case 'purge': confirmDlg('Hapus permanen?', 'File ini akan hilang dari brankas dan tidak bisa dipulihkan.', 'Hapus permanen', true, () => { items = items.filter(x => x.id !== id); render(true); }); break;
+    case 'emptyTrash': confirmDlg('Kosongkan sampah?', 'Semua item di sampah dihapus permanen.', 'Kosongkan', true, () => { items = items.filter(x => !x.del); render(true); toast('Sampah dikosongkan'); }); break;
+    case 'accept': setFolder(it, it.sug); render(true); toast('Disimpan ke ' + it.sug); break;
+    case 'acceptAll': { let n = 0; items.forEach(x => { if(!x.del && x.folder === null && x.sug){ x.folder = x.sug; n++; } }); render(true); toast(n + ' item dirapikan sesuai saran'); break; }
+    case 'pick': pickFolder(id); break;
+    case 'pickTo': closeDlg(); setFolder(it, v); render(true); toast('Disimpan ke ' + v); break;
+    case 'pickNew': closeDlg(); askDlg('Nama folder baru', '', 'Contoh: Proyek RS Kota', val => { mkFolder(val); setFolder(it, val); render(true); toast('Folder dibuat dan item disimpan'); }); break;
+    case 'refreshPrice': toast('Memeriksa harga di katalog…'); setTimeout(() => {
+        if(it.id === 'a1' && !it.changed){ it.prev = total(it); it.dpp += 5000000; it.changed = true; it.hist.push({d:'Baru saja', v:total(it)}); it.checked = 'Baru saja'; toast('⚡ Harga naik ' + fmt(total(it) - it.prev)); }
+        else { it.checked = 'Baru saja'; toast('Harga tidak berubah'); }
+        render(true); }, 800); break;
+    case 'folder': S.arsipFolder = v; S.arsipType = 'all'; render(); break;
+    case 'arsipBack': S.arsipFolder = null; render(); break;
+    case 'atype': S.arsipType = v; render(true); break;
+    case 'newFolder': askDlg('Nama folder baru', '', 'Contoh: Proyek RS Kota', val => { mkFolder(val); render(); toast('Folder dibuat'); }); break;
+    case 'skind': S.skind = v; render(true); break;
+    case 'recent': S.query = v; render(); break;
+    case 'clearQ': S.query = ''; render(); setTimeout(() => $('#q') && $('#q').focus(), 30); break;
+    case 'health': showSheet(healthSheet); break;
+    case 'fix': S.health[v] = true; render(true); toast('Beres, pengaturan diperbarui'); break;
+    case 'rules': S.sub = 'rules'; render(); break;
+    case 'trashView': S.sub = 'trash'; render(); break;
+    case 'subBack': S.sub = null; render(); break;
+    case 'appTog': S.rules.apps[v] = !S.rules.apps[v]; render(true); break;
+    case 'modeSet': S.rules.mode = v; render(true); break;
+    case 'ruleSet': { const [i, s] = v.split(':'); S.rules.src[+i].s = s; render(true); break; }
+    case 'kwDel': S.rules.kw.splice(+v, 1); render(true); break;
+    case 'kwAdd': askDlg('Kata kunci baru', '', 'Contoh: Kontrak', val => { S.rules.kw.push(val); render(true); }); break;
+    case 'backTog': S.backup = !S.backup; render(true); toast(S.backup ? 'Cadangan aktif: berjalan saat di-charge dan Wi-Fi' : 'Cadangan dimatikan'); break;
+    case 'pc': pcOpen(); break;
+    case 'pcToggle': S.pc.on = !S.pc.on; if(S.pc.on){ S.pc.until = Date.now() + 600000; S.pc.pin = String(Math.floor(100 + Math.random() * 899)) + ' ' + String(Math.floor(100 + Math.random() * 899)); } render(true); pcOpen(); break;
+    case 'pcExtend': S.pc.until = Date.now() + 600000; toast('Diperpanjang 10 menit'); break;
+    case 'pcRecv': { addItem({kind:'file', sub:'pdf', title:'Quotation_Lampiran_Outlook.pdf', size:'1,9 MB', hash:'4b19c0e2…812f', sug:'Katalog & Harga', senders:[{n:'Outlook PC', src:'Transfer Wi-Fi · PC', t:'Baru saja'}], text:'Lampiran penawaran resmi dari Outlook di PC.'}); closeSheet(); S.tab = 'home'; render(); toast('File dari PC masuk ke Kotak Masuk'); break; }
+    case 'add': addSheet(); break;
+    case 'clipSave': { addItem({kind:'link', sub:'inaproc', title:'Produk E-Katalog INAPROC 662009871', url:'https://katalog.inaproc.id/produk/662009871', brand:'BBS Medical', tkdn:'41,00%', vendor:'PT Karya Medika Indonesia', dpp:45000000, rate:0.11, priceSrc:'page', clean:true, senders:[], folder:S.lastFolder, text:'Halaman produk INAPROC, rincian harga dan PPN dibaca otomatis.'}); closeSheet(); S.tab = 'arsip'; S.arsipFolder = '*'; S.arsipType = 'all'; render(); toast('Link disimpan sebagai arsip mandiri'); break; }
+    case 'addLink': linkForm(); break;
+    case 'saveLink': { const u = ($('#lkUrl').value || '').trim(); if(!u){ toast('Isi alamat link dulu'); break; }
+      const f = $('#lkFolder').value, nm = ($('#lkName').value || '').trim(), lu = u.toLowerCase();
+      const base = {kind:'link', url:u, clean:true, senders:[], folder:f};
+      if(lu.includes('inaproc')) addItem(Object.assign(base, {sub:'inaproc', title:nm || 'Produk E-Katalog INAPROC baru', brand:'(terbaca otomatis)', tkdn:'—', vendor:'(terbaca otomatis)', dpp:45000000, rate:0.11, priceSrc:'calc', text:'Halaman produk INAPROC, rincian harga dan PPN dibaca otomatis.'}));
+      else if(lu.includes('maps')) addItem(Object.assign(base, {sub:'maps', title:nm || 'Lokasi dari Google Maps', address:'Alamat terbaca otomatis', rating:'—', hours:'—', text:'Titik lokasi Google Maps.'}));
+      else addItem(Object.assign(base, {sub:'web', title:nm || u, text:'Isi halaman dibaca di latar belakang agar bisa dicari offline.'}));
+      S.lastFolder = f; closeSheet(); S.tab = 'arsip'; S.arsipFolder = f; S.arsipType = 'all'; render(); toast('Link tersimpan di ' + f); break; }
+    case 'addScan': addItem({kind:'file', sub:'ocr', title:'Scan_Surat_Jalan_' + (++uid) + '.jpg', size:'1,6 MB', hash:'9d12f8a0…771c', sug:'Pengadaan Alkes', senders:[], clean:true, text:'Hasil baca otomatis (OCR): Serah terima 2 unit Blood Component Separator merek BBS nomor seri SN-2026-8841.'}); closeSheet(); S.tab = 'home'; render(); toast('Dokumen dipindai, teksnya sudah bisa dicari'); break;
+    case 'addFile': addItem({kind:'file', sub:'pdf', title:'Dokumen_Dari_HP_' + (++uid) + '.pdf', size:'2,2 MB', hash:'77ab12ce…09fd', sug:'Katalog & Harga', senders:[], clean:true, text:'Dokumen ditambahkan manual dari penyimpanan HP.'}); closeSheet(); S.tab = 'home'; render(); toast('File disalin ke brankas'); break;
+    case 'addChat': showStatic(sheetHead('Impor chat WhatsApp lama') + `<div class="hint">Di WhatsApp buka grup, ketuk menu ⋮, pilih <b>Ekspor chat</b> lalu <b>Tanpa media</b>, kemudian pilih WorkVault.</div><div class="box"><div class="pr"><span>Grup</span><b style="color:var(--tx)">Tim Alkes</b></div><div class="pr"><span>Ditemukan</span><b style="color:var(--tx)">128 link dan 9 nama file</b></div><div class="pr"><span>Cocok kata kunci kerja</span><b style="color:var(--ok)">34 item</b></div></div><p class="muted" style="font-size:12.5px;line-height:1.5">Hanya yang cocok kata kunci kerja yang dimasukkan, sisanya diabaikan. Hasil masuk ke Kotak Masuk untuk dirapikan. (Demo: 3 contoh ditampilkan.)</p><button class="btn pri full" data-a="chatGo">Masukkan 34 item ke Kotak Masuk</button>`); break;
+    case 'chatGo': DEMO_IN.forEach(d => addItem(JSON.parse(JSON.stringify(d)))); closeSheet(); S.tab = 'home'; render(); toast('34 item masuk ke Kotak Masuk (demo: 3 contoh)'); break;
+    case 'onboard': S.ob = 0; showStatic(onboard()); break;
+    case 'obNext': if(S.ob < 2){ S.ob++; $('#sheet').innerHTML = onboard(); } else { S.health = {notif:true, folder:true, battery:true}; closeSheet(); render(); toast('Selesai! WorkVault siap menangkap otomatis'); } break;
+    case 'obSkip': closeSheet(); break;
+    case 'dIn': { const d = JSON.parse(JSON.stringify(DEMO_IN[demoI++ % DEMO_IN.length])); addItem(d); S.tab = 'home'; S.sub = null; render(); toast('📥 Tertangkap dari notifikasi WhatsApp: ' + d.senders[0].n); break; }
+    case 'dIgnore': toast('Pesan dari “Grup Arisan RT 05” diabaikan sesuai Aturan sumber'); break;
+    case 'dDel': toast('🛡️ Pengirim menghapus pesan di WhatsApp, tapi link dan file sudah tersimpan di brankas'); break;
+    case 'dPrice': { const a = items.find(x => x.id === 'a1'); if(a && !a.changed){ a.prev = total(a); a.dpp += 5000000; a.changed = true; a.hist.push({d:'Baru saja', v:total(a)}); a.checked = 'Baru saja'; } S.tab = 'home'; S.sub = null; render(); toast('⚡ Harga INAPROC berubah, lihat di Beranda'); break; }
+    case 'undo': if(S.undoFn){ S.undoFn(); S.undoFn = null; } break;
+  }
+}
+function mkFolder(name){ if(!folders.some(f => f.n === name)) folders.push({n:name, c:FCOL[folders.length % FCOL.length]}); }
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]');
+  if(!el) return;
+  if(el.dataset.bg && e.target !== el) return;
+  act(el.dataset.a, el.dataset.id, el.dataset.v, el);
+});
+document.addEventListener('input', e => {
+  const t = e.target;
+  if(t.dataset.in === 'q'){
+    S.query = t.value; $('#results').innerHTML = resultsHtml();
+    const sbx = document.querySelector('.sbox'), cur = sbx.querySelector('.x');
+    if(S.query && !cur) sbx.insertAdjacentHTML('beforeend', `<button class="x" data-a="clearQ">${svg('x')}</button>`);
+    if(!S.query && cur) cur.remove();
+  } else if(t.dataset.in === 'lkUrl'){
+    const u = t.value.toLowerCase(), d = $('#lkDet');
+    d.textContent = !u ? '' : u.includes('inaproc') ? '✓ Terdeteksi: produk INAPROC (harga dan PPN dibaca otomatis)' : u.includes('maps') ? '✓ Terdeteksi: lokasi Google Maps' : u.includes('drive.google') ? '✓ Terdeteksi: Google Drive' : 'Link web biasa, isinya tetap dibaca agar bisa dicari';
+  }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if(t.dataset.in === 'folder'){ const it = items.find(x => x.id === t.dataset.id); if(it){ setFolder(it, t.value); render(true); toast('Dipindah ke ' + t.value); } }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && e.target.id === 'q' && S.query.trim()){ const q = S.query.trim(); S.recent = [q].concat(S.recent.filter(r => r.toLowerCase() !== q.toLowerCase())).slice(0, 6); e.target.blur(); }
+  if(e.key === 'Enter' && e.target.id === 'askIn'){ act('dlgAsk'); }
+  if(e.key === 'Escape'){ if($('#dlgwrap').classList.contains('open')) closeDlg(); else closeSheet(); }
+});
+render();
+</script>
+</body>
+</html>

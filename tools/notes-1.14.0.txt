@@ -1,0 +1,8 @@
+Web pengelola PC jadi lebih lengkap: kirim langsung dari HP.
+- Kirim ke PC: dari detail arsip atau pilih banyak, langsung terunduh di halaman PC yang terbuka.
+- Unduh ZIP: pilih banyak file sekaligus, jadi satu file ZIP dari PC.
+- Sampah dari PC: lihat, pulihkan, atau hapus permanen tanpa buka HP.
+- Teks ke HP: kirim teks dari PC langsung ke papan klip HP.
+- Tempel gambar di PC langsung terkirim sebagai file ke HP.
+- "Ingat PC ini" saat masuk: 30 hari tidak perlu kode lagi di PC itu.
+- Pratinjau PDF langsung di panel detail PC.

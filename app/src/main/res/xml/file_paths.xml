@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <cache-path name="export" path="export/" />
+    <cache-path name="share" path="share/" />
+    <cache-path name="updates" path="update/" />
+    <files-path name="vault" path="vault/" />
+    <external-path name="wv_root" path="WorkVault/" />
+    <external-path name="wv_docs" path="Documents/WorkVault/" />
+</paths>

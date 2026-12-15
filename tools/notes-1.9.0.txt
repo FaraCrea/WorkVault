@@ -1,0 +1,4 @@
+Pembaruan otomatis dari GitHub dengan bilah kemajuan unduhan.
+- Pengaturan -> Pembaruan aplikasi: periksa versi baru, unduh dengan bilah kemajuan, cocokkan sidik jari berkas, lalu pasang.
+- Cek otomatis 1x sehari lewat Wi-Fi (bisa dimatikan) dan pemberitahuan bila ada versi baru.
+- Termasuk: tab rata tengah, tombol Bersihkan cache, filter jenis file, geser kiri/kanan bisa diatur, zoom PDF dan foto, Excel berformat.

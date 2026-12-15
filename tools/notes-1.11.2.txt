@@ -1,0 +1,5 @@
+Perbaikan kecil.
+- Label BARU kini hanya tampil 3 hari (file lama yang baru dicatat tidak lagi dianggap baru).
+- Strip "N file masih asli (file WA)" dihapus (mengganggu bila ratusan file); status tetap ada di tiap kartu dan di filter.
+- Membaca halaman link/lokasi tidak lagi menunggu baterai (hanya butuh internet).
+- Tombol Rapikan membuka dialog langsung.

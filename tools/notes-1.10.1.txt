@@ -1,0 +1,2 @@
+Hemat ruang untuk salinan lama.
+- Pengaturan -> Penyimpanan berkas -> Hemat ruang: cari file asli di folder WhatsApp yang cocok dengan salinan lama (dicocokkan isinya), lalu hapus salinan yang tidak penting (folder Umum, tanpa sematan, tag, catatan, atau pengingat). Item tetap ada dan membaca file asli.

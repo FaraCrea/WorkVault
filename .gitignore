@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+*.jks
+*.keystore
+.idea/
+
+# rahasia & artefak besar — jangan masuk repo
+tools/.github_token
+.github_token
+release/
+*.apk
+*.aab
+.claude/
+skills-lock.json

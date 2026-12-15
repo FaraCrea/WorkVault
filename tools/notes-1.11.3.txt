@@ -1,0 +1,5 @@
+Folder, batch, dan kenyamanan.
+- Folder proyek bisa diganti nama (Kelola folder atau tekan lama folder): catatan, folder fisik, jalur salinan, aturan folder, dan pencarian ikut diperbarui.
+- Pilih banyak: tombol Salin baru. Pilih folder tujuan lalu file dipindah dan disalin ke WorkVault (Aman (salin)).
+- Pengaturan: kembali dari sub-halaman tetap di posisi gulir semula.
+- Label BARU kembali seperti semula (hilang saat dibuka). Strip "file masih asli" dihapus. Baca link/lokasi tidak menunggu baterai. Rapikan membuka dialog langsung.

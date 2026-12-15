@@ -1,0 +1,2 @@
+Pencatatan file baru tidak lagi menunggu baterai.
+- Perbaikan: file baru di folder WhatsApp kadang tidak langsung tercatat saat baterai di bawah sekitar 15%, karena pekerjaan latar belakang menunggu baterai tidak lemah. Pencatatan sekarang berjalan walau baterai rendah (ringan: hanya mendaftar file). Pembacaan isi (OCR) dan pekerjaan berat lain tetap menunggu baterai aman.

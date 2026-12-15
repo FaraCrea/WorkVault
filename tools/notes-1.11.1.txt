@@ -1,0 +1,2 @@
+Perbaikan tombol Rapikan.
+- Strip "N item berkasnya sudah tidak ada" kini membuka dialog langsung: Hapus semua dari daftar, atau Lihat daftarnya dulu. Sebelumnya hanya menyaring daftar, sehingga terlihat tidak terjadi apa-apa.

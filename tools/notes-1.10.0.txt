@@ -1,0 +1,8 @@
+Penyimpanan baru: "Aman (salin)" dan "Masih asli (file WA)".
+- File dari folder WhatsApp kini hanya dicatat dan dibaca isinya (tanpa salinan), jadi tidak memakan ruang. Tiap item punya penanda: Masih asli (file WA), Aman (salin), atau Asli hilang; link: Aman (tersimpan) atau Baru dicatat.
+- Tombol Amankan menyalin file ke folder WorkVault; salinan bebas dipindah atau dihapus. "Hapus salinan" mengembalikan item membaca file asli.
+- Diamankan otomatis saat dipindah ke folder proyek, disematkan, diberi tag/catatan/pengingat, atau dari chat yang punya aturan folder.
+- Menghapus file yang belum disalin menampilkan pilihan: salin ke Sampah dulu atau hapus dari daftar saja. File WhatsApp tidak pernah dihapus atau dipindah.
+- Strip peringatan di Beranda, filter Status simpan (di dropdown Jenis), "Amankan semua", dan label "Dikirim N orang" untuk file yang sama dari banyak pengirim.
+- Pengaturan -> Penyimpanan berkas: pilih "Asli WhatsApp dulu (hemat)" atau "Salin semua (cara lama)".
+- Perbaikan: pembacaan isi di latar belakang tidak lagi menimpa perubahan lain (mis. salinan, sematan).

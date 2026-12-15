@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>WorkVault — Mockup v6: Asli WA vs Aman</title>
+<style>
+:root{
+  --bg:#f5f2ff; --s1:#fff; --card:#fff; --in:#f9f7ff; --bd:#e0d9f7; --bd2:#c7bbee;
+  --tx:#1e1636; --mu:#5a4f7f; --di:#8e85ad; --pr:#6d3fe0; --prbg:rgba(109,63,224,.11); --onpr:#fff;
+  --grad:linear-gradient(135deg,#8b5cf6,#ec4899);
+  --ok:#0b7a52; --okbg:rgba(11,122,82,.11); --wa:#a85a00; --wabg:rgba(217,119,6,.13); --er:#b42318; --erbg:rgba(180,35,24,.1);
+  --wag:#128c4a; --soft:rgba(30,22,54,.055); --page:#e6e0f7; --ovl:rgba(24,12,56,.5);
+  --shadow:0 1px 2px rgba(30,22,54,.06),0 6px 18px rgba(30,22,54,.07);
+}
+[data-theme="arang"]{
+  --bg:#14171b; --s1:#1b1f24; --card:#22272d; --in:#171b1f; --bd:#2c323a; --bd2:#3b444e;
+  --tx:#e6edf3; --mu:#a9b4bf; --di:#77828e; --pr:#62dda0; --prbg:rgba(98,221,160,.14); --onpr:#08201a;
+  --grad:linear-gradient(135deg,#62dda0,#45bfd0);
+  --ok:#62dda0; --okbg:rgba(98,221,160,.14); --wa:#f2c261; --wabg:rgba(242,194,97,.14); --er:#f47067; --erbg:rgba(244,112,103,.14);
+  --wag:#62dda0; --soft:rgba(255,255,255,.06); --page:#0a0c0e; --ovl:rgba(0,0,0,.62); --shadow:none;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--page);color:var(--tx);display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:390px;height:min(840px,100vh);background:var(--bg);overflow:hidden;display:flex;flex-direction:column;border-radius:28px;box-shadow:0 30px 80px rgba(30,20,70,.28)}
+@media(max-width:500px){.phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.scroll{flex:1;overflow-y:auto;padding:4px 14px 16px;display:flex;flex-direction:column;gap:11px}
+.top{display:flex;align-items:center;gap:10px;padding:12px 8px 6px 14px}
+.logo{width:34px;height:34px;border-radius:11px;background:var(--grad);color:var(--onpr);display:grid;place-items:center;font-weight:800;font-size:18px}
+.top h1{font-size:19px;font-weight:700;flex:1}.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+
+/* tab */
+.seg{display:flex;margin:4px 14px 8px;padding:3px;background:var(--soft);border-radius:13px;gap:2px}
+.seg button{flex:1;height:38px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mu);display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button i{font-style:normal;min-width:26px;text-align:center;font-size:11px;padding:1px 5px;border-radius:99px;background:var(--soft)}
+.seg button.on{background:var(--card);color:var(--pr);box-shadow:var(--shadow)}.seg button.on i{background:var(--prbg)}
+.filters{display:flex;gap:6px;padding:0 14px 8px}
+.chip{flex:1;height:36px;border-radius:11px;border:1px solid var(--bd);background:var(--in);font-size:12.5px;font-weight:600;color:var(--mu);display:flex;align-items:center;justify-content:space-between;padding:0 9px}
+.chip.on{border-color:var(--pr);background:var(--prbg);color:var(--pr)}
+.chip small{font-size:10px}
+
+/* strip peringatan */
+.strip{display:flex;gap:10px;align-items:center;background:var(--wabg);border:1px solid color-mix(in srgb,var(--wa) 40%,transparent);color:var(--wa);border-radius:14px;padding:11px 12px;font-size:13px;font-weight:600;line-height:1.35}
+.strip b{margin-left:auto;font-weight:800;white-space:nowrap}
+
+/* kartu */
+.cardx{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px 13px 8px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:7px;position:relative}
+.cardx.wa{border-left:4px solid var(--wa)}
+.cardx.safe{border-left:4px solid var(--ok)}
+.cardx.lost{border-left:4px solid var(--er);background:color-mix(in srgb,var(--er) 5%,var(--card))}
+.row1{display:flex;align-items:center;gap:7px}.sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:8px;font-size:12px;font-weight:800}
+.badge svg{width:13px;height:13px}
+.b-file{color:#be185d;background:rgba(190,24,93,.12)}.b-link{color:#6d28d9;background:rgba(109,40,217,.12)}.b-inap{color:#0369a1;background:rgba(3,105,161,.12)}
+[data-theme="arang"] .b-file{color:#f0a0c4}[data-theme="arang"] .b-link{color:#b7a4f5}[data-theme="arang"] .b-inap{color:#7cc4ee}
+.date{font-size:12.5px;color:var(--di);font-weight:600}
+.ttl{font-size:16px;font-weight:700;line-height:1.3}
+.sub{font-size:13.5px;color:var(--mu);line-height:1.4}
+
+/* PENANDA STATUS — inti desain */
+.st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 8px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.1px;white-space:nowrap}
+.st svg{width:14px;height:14px}
+.st.wa{color:var(--wa);background:var(--wabg);border:1px dashed color-mix(in srgb,var(--wa) 60%,transparent)}
+.st.safe{color:var(--ok);background:var(--okbg);border:1px solid transparent}
+.st.lost{color:var(--er);background:var(--erbg);border:1px solid color-mix(in srgb,var(--er) 40%,transparent)}
+.who{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--di)}
+.who b{color:var(--mu);font-weight:700}
+.avs{display:flex}.avs i{width:20px;height:20px;border-radius:50%;border:2px solid var(--card);margin-left:-6px;font-style:normal;font-size:9px;font-weight:800;color:#fff;display:grid;place-items:center}
+.avs i:first-child{margin-left:0}
+.multi{display:inline-flex;align-items:center;gap:6px;color:var(--pr);font-weight:700;background:var(--prbg);border-radius:99px;padding:2px 9px 2px 4px;font-size:12px}
+.foot{display:flex;align-items:center;gap:6px;border-top:1px solid var(--bd);margin:3px -13px 0;padding:5px 6px 0 13px}
+.foot .grow{flex:1;min-width:0;font-size:12.5px;color:var(--di);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--mu)}.act svg{width:18px;height:18px}
+.act.go{color:var(--pr);background:var(--prbg);width:auto;padding:0 10px;gap:5px;font-size:12px;font-weight:800;display:flex;align-items:center}
+
+/* nav */
+.nav{display:flex;background:var(--s1);border-top:1px solid var(--bd);padding:6px 10px 10px}
+.nav button{flex:1;height:50px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:700;color:var(--mu)}
+.nav button.on{color:var(--pr)}
+
+/* sheet */
+.scrim{position:absolute;inset:0;background:var(--ovl);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--s1);border-radius:24px 24px 0 0;padding:10px 16px 24px;z-index:41;transform:translateY(105%);transition:transform .3s cubic-bezier(.22,.9,.28,1);display:flex;flex-direction:column;gap:12px}
+.show-sheet .scrim{opacity:1;pointer-events:auto}.show-sheet .sheet{transform:none}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--bd2);margin:0 auto 4px;flex:none}
+.sh-h{display:flex;align-items:center;gap:10px}.sh-h h2{font-size:17px;flex:1}
+.cir{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);display:grid;place-items:center}
+.btn{height:46px;border-radius:13px;font-weight:800;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px}
+.btn.pri{background:var(--grad);color:var(--onpr)}.btn.sec{background:var(--in);border:1px solid var(--bd2)}.btn.dan{background:var(--erbg);color:var(--er)}
+.btn.sm{height:40px;font-size:13.5px}
+
+/* panel status besar */
+.panel{border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;border:1px solid var(--bd)}
+.panel.wa{background:var(--wabg);border-color:color-mix(in srgb,var(--wa) 35%,transparent)}
+.panel.safe{background:var(--okbg);border-color:color-mix(in srgb,var(--ok) 30%,transparent)}
+.panel h3{font-size:15px;display:flex;align-items:center;gap:8px}
+.panel.wa h3{color:var(--wa)}.panel.safe h3{color:var(--ok)}
+.panel p{font-size:13px;line-height:1.5;color:var(--mu)}
+.path{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--soft);border-radius:8px;padding:6px 9px;color:var(--tx);word-break:break-all}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px}.kv span:first-child{color:var(--mu)}.kv span:last-child{font-weight:700;text-align:right}
+.sec-t{font-size:12px;font-weight:800;letter-spacing:.5px;color:var(--di);text-transform:uppercase}
+.person{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.person .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}
+.person div{flex:1;font-size:13.5px}.person small{display:block;color:var(--mu);font-size:12px}
+.first{font-size:10.5px;font-weight:800;background:var(--prbg);color:var(--pr);padding:2px 8px;border-radius:99px}
+
+/* dialog */
+.dlg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:var(--ovl);z-index:60}
+.dlg.show{display:flex}
+.dlg .box{background:var(--s1);border-radius:22px;padding:18px;width:100%;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .16s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+.dlg h3{font-size:17px}.dlg p{font-size:13.5px;line-height:1.5;color:var(--mu)}
+.toast{position:absolute;left:12px;right:12px;bottom:78px;background:#1f2937;color:#f1f5f9;font-size:13px;padding:11px 14px;border-radius:13px;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none;z-index:70}
+.toast.show{opacity:1;transform:none}
+.opt{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+.opt.sel{border-color:var(--pr);background:var(--prbg)}.opt div{flex:1}.opt b{display:block;font-size:14.5px}.opt small{color:var(--mu);font-size:12.5px;line-height:1.4}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd2);flex:none;display:grid;place-items:center}
+.opt.sel .radio{border-color:var(--pr)}.opt.sel .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--pr)}
+.chk{display:flex;align-items:center;gap:10px;font-size:13.5px;padding:3px 0}.chk svg{color:var(--ok);width:18px;height:18px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--mu)}
+.demo{display:flex;gap:6px;padding:8px 14px 0;overflow-x:auto}
+.demo button{white-space:nowrap;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;background:var(--soft);color:var(--mu)}
+.demo button.on{background:var(--pr);color:var(--onpr)}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="demo" id="demo">
+    <button data-s="home" class="on">① Beranda</button><button data-s="detail">② Detail</button><button data-s="dialog">③ Hapus/Pindah</button><button data-s="settings">④ Pengaturan</button><button id="theme">◐ Tema</button>
+  </div>
+  <div class="top">
+    <div class="logo">W</div><h1>WorkVault</h1>
+    <button class="ib"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/></svg></button>
+    <button class="ib"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  </div>
+  <div class="seg"><button class="on">Semua <i>12</i></button><button>Link <i>5</i></button><button>File <i>7</i></button></div>
+  <div class="filters">
+    <div class="chip">Tanggal <small>▾</small></div><div class="chip">Pengirim <small>▾</small></div><div class="chip on">Status <small>▾</small></div><div class="chip">Folder <small>▾</small></div>
+  </div>
+
+  <div class="scroll" id="feed"></div>
+
+  <div class="nav">
+    <button class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+    <button><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambah</button>
+    <button><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Cari</button>
+    <button><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Koneksi PC</button>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="sheet" id="sheet"></div>
+  <div class="dlg" id="dlg"><div class="box" id="dlgbox"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const IC={
+ shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+ wa:'<svg viewBox="0 0 24 24"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/></svg>',
+ warn:'<svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
+ file:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+ link:'<svg viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>',
+ send:'<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.6l6.8-4M8.6 13.4l6.8 4"/></svg>',
+ note:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg>',
+ save:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+ x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+};
+const COL=['#7c3aed','#0891b2','#db2777','#ea580c','#16a34a'];
+const ini=n=>n.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+const avs=l=>`<span class="avs">${l.slice(0,3).map(n=>`<i style="background:${COL[(n.length)%5]}">${ini(n)}</i>`).join('')}</span>`;
+
+// state: wa = asli WhatsApp (belum diduplikat) | safe = sudah aman (salinan di WorkVault) | lost = asli hilang & belum aman
+const D=[
+ {id:1,k:'file',ty:'PDF',title:'Kontrak_RS_Kota_Final.pdf',sub:'1,2 MB · 12 halaman',st:'wa',f:'Pengadaan Alkes',who:['Pak Hendra','Bu Rina','Bang Udin'],when:'Hari ini'},
+ {id:2,k:'file',ty:'Excel',title:'Daftar_Harga_2026.xlsx',sub:'84 KB · 3 lembar',st:'safe',f:'Katalog & Harga',who:['Bu Rina'],when:'Kemarin',path:'WorkVault/Katalog & Harga/Daftar_Harga_2026.xlsx'},
+ {id:3,k:'link',ty:'INAPROC',title:'Syringe Pump Terumo TE-SS800',sub:'Total + PPN  Rp 20.479.500 · Terumo · TKDN 38%',st:'safe',f:'Katalog & Harga',who:['Bu Rina'],when:'Kemarin',lk:1},
+ {id:4,k:'link',ty:'Web',title:'Spesifikasi Alat Sterilisasi',sub:'example.com · isi halaman belum dibaca',st:'wa',f:'Umum',who:['Bang Udin'],when:'12 Nov',lk:1},
+ {id:5,k:'file',ty:'PDF',title:'Penawaran_Centrifuge_PO-0412.pdf',sub:'731 KB',st:'lost',f:'Umum',who:['Pak Hendra'],when:'9 Nov'},
+];
+let sel=1;
+function stChip(it){
+  if(it.st==='safe') return `<span class="st safe">${IC.shield}${it.lk?'Aman · info tersimpan':'Aman di WorkVault'}</span>`;
+  if(it.st==='lost') return `<span class="st lost">${IC.warn}Asli hilang · belum aman</span>`;
+  return `<span class="st wa">${IC.wa}${it.lk?'Baru dicatat':'Asli WhatsApp'}</span>`;
+}
+function card(it){
+  const multi=it.who.length>1;
+  return `<article class="cardx ${it.st}" data-id="${it.id}">
+    <div class="row1"><span class="badge b-${it.ty==='INAPROC'?'inap':it.k}">${it.k==='link'?IC.link:IC.file}${it.ty}</span>${stChip(it)}<span class="sp"></span><span class="date">${it.when}</span></div>
+    <div class="ttl">${it.title}</div><div class="sub">${it.sub}</div>
+    <div class="who">${multi?`<span class="multi">${avs(it.who)} Dikirim ${it.who.length} orang</span>`:`<b>${it.who[0]}</b>`}<span>·</span><span>${it.f}</span></div>
+    <div class="foot"><span class="grow"></span>
+      ${it.st!=='safe'?`<button class="act go" data-act="amankan">${IC.shield}Amankan</button>`:''}
+      <button class="act">${IC.send}</button><button class="act">${IC.note}</button></div>
+  </article>`;
+}
+function renderFeed(){
+  const need=D.filter(x=>x.st!=='safe').length;
+  $('#feed').innerHTML=`
+   <div class="strip">${IC.warn}<span>${need} item masih asli WhatsApp. Kalau pengirim menghapusnya, bisa hilang.</span><b data-act="all">Amankan</b></div>
+   <div class="legend"><span class="st wa">${IC.wa}Asli WhatsApp</span><span class="st safe">${IC.shield}Aman</span><span class="st lost">${IC.warn}Hilang</span></div>
+   ${D.map(card).join('')}`;
+}
+const $=s=>document.querySelector(s);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),2400)}
+function openSheet(h){$('#sheet').innerHTML='<div class="grab"></div>'+h;$('#phone').classList.add('show-sheet')}
+function closeSheet(){$('#phone').classList.remove('show-sheet')}
+function dlg(h){$('#dlgbox').innerHTML=h;$('#dlg').classList.add('show')}
+function closeDlg(){$('#dlg').classList.remove('show')}
+
+function detail(id){
+  const it=D.find(x=>x.id===id); sel=id;
+  const panel = it.st==='safe' ? `<div class="panel safe"><h3>${IC.shield}Aman di WorkVault</h3>
+      <p>${it.lk?'Isi halaman sudah dibaca dan disimpan di HP. Tetap bisa dicari walau link-nya mati.':'Salinan ada di WorkVault dan bebas kamu pindah atau hapus.'}</p>
+      ${it.path?`<div class="path">${it.path}</div>`:''}
+      <button class="btn sec sm" data-act="lepas">Hapus salinan, kembali ke asli WhatsApp</button></div>`
+    : it.st==='lost' ? `<div class="panel wa" style="background:var(--erbg);border-color:color-mix(in srgb,var(--er) 35%,transparent)"><h3 style="color:var(--er)">${IC.warn}Asli sudah hilang dari WhatsApp</h3>
+      <p>File ini belum sempat diduplikat dan sudah dihapus pengirim atau WhatsApp. Minta kirim ulang, lalu amankan.</p></div>`
+    : `<div class="panel wa"><h3>${IC.wa}Masih asli di WhatsApp</h3>
+      <p>${it.lk?'Link baru dicatat. Isinya belum dibaca dan disimpan.':'WorkVault hanya mencatat dan membaca isinya. Belum ada salinan, jadi tidak memakan ruang.'}</p>
+      <div class="path">Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents/${it.title}</div>
+      <button class="btn pri" data-act="amankan2">${IC.shield}${it.lk?'Baca & simpan halaman':'Amankan (duplikat ke WorkVault)'}</button></div>`;
+  openSheet(`<div class="sh-h"><h2>${it.k==='link'?'Link':'Dokumen'}</h2><button class="cir" data-act="close">${IC.x}</button></div>
+   <div style="font-size:18px;font-weight:700;line-height:1.3">${it.title}</div>
+   ${panel}
+   <div class="sec-t">Dikirim oleh (${it.who.length})</div>
+   ${it.who.map((n,i)=>`<div class="person"><span class="av" style="background:${COL[n.length%5]}">${ini(n)}</span><div>${n}<small>WhatsApp · Grup Tim Alkes</small></div>${i===0?'<span class="first">PERTAMA</span>':`<small style="font-size:12px;color:var(--di)">${i+1} Nov</small>`}</div>`).join('')}
+   ${it.who.length>1?`<p style="font-size:12.5px;color:var(--mu);line-height:1.5">File yang sama dikirim ${it.who.length} orang. Isinya hanya satu arsip, bukan ${it.who.length} salinan.</p>`:''}
+   <div class="kv"><span>Folder</span><span>${it.f}</span></div>
+   <div style="display:flex;gap:8px"><button class="btn sec" style="flex:1" data-act="pindah">Pindah folder</button><button class="btn dan" style="flex:1" data-act="hapus">Hapus</button></div>`);
+}
+function setSafe(id,msg){const it=D.find(x=>x.id===id);it.st='safe';it.path='WorkVault/'+it.f+'/'+it.title;renderFeed();toast(msg||'Diamankan: salinan dibuat di WorkVault')}
+
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-act]'); const c=e.target.closest('.cardx');
+  if(a){
+    const act=a.dataset.act, id=c?+c.dataset.id:sel;
+    if(act==='amankan'){setSafe(id);return}
+    if(act==='amankan2'){setSafe(id);closeSheet();return}
+    if(act==='all'){D.forEach(x=>{if(x.st==='wa')x.st='safe'});renderFeed();toast('Semua yang masih asli WhatsApp diamankan');return}
+    if(act==='close'){closeSheet();return}
+    if(act==='lepas'){const it=D.find(x=>x.id===sel);it.st='wa';closeSheet();renderFeed();toast('Salinan dihapus. Kembali membaca file asli WhatsApp');return}
+    if(act==='hapus'||act==='pindah'){confirmUnsafe(act);return}
+    if(act==='dclose'){closeDlg();return}
+    if(act==='dup'){closeDlg();setSafe(sel,'Diduplikat dulu, lalu dilanjutkan');closeSheet();return}
+    if(act==='go'){closeDlg();closeSheet();toast('Dilanjutkan tanpa duplikat (hanya catatan yang berubah)');return}
+  }
+  if(c){detail(+c.dataset.id)}
+});
+function confirmUnsafe(kind){
+  const it=D.find(x=>x.id===sel);
+  if(it.st==='safe'){closeSheet();toast(kind==='hapus'?'Salinan dipindah ke Sampah (30 hari). File asli WhatsApp tidak tersentuh':'Salinan dipindah ke folder baru');return}
+  dlg(`<h3>${kind==='hapus'?'Hapus':'Pindahkan'} file yang belum diduplikat?</h3>
+   <p><b>${it.title}</b> masih berupa file asli di WhatsApp. WorkVault tidak pernah menghapus atau memindahkan file WhatsApp-mu.</p>
+   <button class="btn pri" data-act="dup">${IC.shield}Duplikat dulu, lalu lanjutkan</button>
+   <button class="btn sec" data-act="go">${kind==='hapus'?'Hapus dari daftar saja':'Pindahkan catatannya saja'}</button>
+   <button class="btn sec" data-act="dclose">Batal</button>`);
+}
+function settings(){
+  openSheet(`<div class="sh-h"><button class="cir" data-act="close">${IC.back}</button><h2>Penyimpanan berkas</h2></div>
+   <p style="font-size:13px;color:var(--mu);line-height:1.5">Pilih cara WorkVault memperlakukan file dan link dari WhatsApp.</p>
+   <div class="opt sel"><span class="radio"></span><div><b>Asli WhatsApp dulu (hemat)</b><small>File hanya dicatat dan dibaca isinya. Disalin ke folder WorkVault hanya saat kamu mengamankannya atau saat salah satu pemicu di bawah terjadi.</small></div></div>
+   <div class="opt"><span class="radio"></span><div><b>Duplikat semua (cara lama)</b><small>Setiap file langsung disalin. Paling aman, tapi memakan ruang.</small></div></div>
+   <div class="sec-t">Diamankan otomatis saat…</div>
+   <div class="chk">${IC.shield}Dipindah ke folder proyek (bukan “Umum”)</div>
+   <div class="chk">${IC.shield}Disematkan</div>
+   <div class="chk">${IC.shield}Diberi tag atau catatan</div>
+   <div class="chk">${IC.shield}Diberi pengingat</div>
+   <div class="chk">${IC.shield}Datang dari grup yang ditandai “aman otomatis” (Aturan folder)</div>
+   <div class="chk">${IC.shield}Dikirim lewat Bagikan, kamera, atau Koneksi PC (tidak punya file asli yang menetap)</div>
+   <div class="panel wa"><h3>${IC.wa}Asli WhatsApp hilang?</h3><p>Kalau file yang belum diamankan terhapus dari WhatsApp, item ditandai merah “Asli hilang” supaya kamu tahu dan bisa minta kirim ulang.</p></div>`);
+}
+$('#scrim').addEventListener('click',closeSheet);
+$('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
+$('#demo').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  if(b.id==='theme'){const r=document.documentElement; r.getAttribute('data-theme')?r.removeAttribute('data-theme'):r.setAttribute('data-theme','arang');return}
+  document.querySelectorAll('#demo button[data-s]').forEach(x=>x.classList.toggle('on',x===b));
+  closeDlg();closeSheet();
+  setTimeout(()=>{ if(b.dataset.s==='detail')detail(1); if(b.dataset.s==='dialog'){detail(1);setTimeout(()=>confirmUnsafe('hapus'),350)} if(b.dataset.s==='settings')settings(); },120);
+});
+renderFeed();
+</script>
+</body>
+</html>

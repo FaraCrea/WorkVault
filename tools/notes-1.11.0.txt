@@ -1,0 +1,6 @@
+Rilis final: penyelarasan daftar, hemat baterai, dan perapian.
+- Penyimpanan: Aman (salin), Masih asli (file WA), Berkas hilang; daftar otomatis diselaraskan dengan berkas yang ada; Hemat ruang untuk salinan lama.
+- Sampah bisa dimatikan (hapus langsung permanen). Opsi mencatat folder "Sent" (file yang kamu kirim), bawaan mati.
+- Baterai: pencatatan file baru tidak menunggu baterai; membaca isi tumpukan file lama dibatasi saat tidak di-charge.
+- Lebih mulus: status simpan dihitung di latar belakang. Pesan singkat selalu di atas dan jelas. Catatan galat di halaman Tentang.
+- Pembaruan otomatis lebih aman (hanya dari GitHub resmi) dan membersihkan unduhan lama.
