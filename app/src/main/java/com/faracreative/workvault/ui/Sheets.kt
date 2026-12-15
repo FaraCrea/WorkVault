@@ -96,6 +96,7 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
     val t = tinfo(it)
     val body by produceState<String?>(null, id, it.enriched) { value = withContext(Dispatchers.IO) { Repo.dao.bodyFor(id) } }
     var showBody by remember { mutableStateOf(false) }
+    var more by remember { mutableStateOf(false) }
     val sn = senders[id].orEmpty()
 
     SheetFrame(t.label, { vm.sheet = null }) {
@@ -118,7 +119,7 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
             T("Teks di gambar dibaca di HP (tanpa internet) supaya gambar ini bisa ditemukan lewat pencarian.", 12.5, color = w.mu)
         }
         val statusOn by vm.settings.showStatus.collectAsStateWithLifecycle()
-        if (statusOn) Field("Status tindak lanjut") {
+        if (statusOn && more) Field("Status tindak lanjut") {
             Seg(listOf("baru" to "Baru", "proses" to "Diproses", "selesai" to "Selesai"), it.status, { s -> vm.setStatus(listOf(id), s) }, mapOf("baru" to w.cBaru, "proses" to w.cProses, "selesai" to w.cSelesai))
         }
         Field("Pengingat") {
@@ -192,11 +193,19 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
                 Btn(if (id in vm.reading) "Membaca ulang… mohon tunggu" else "Baca ulang info lokasi", { vm.reenrichMaps(id) }, Modifier.fillMaxWidth(), small = true, icon = "refresh", enabled = id !in vm.reading)
                 if (it.lat != null) Btn("Buka di aplikasi Peta", { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${it.lat},${it.lng}?q=${it.lat},${it.lng}(${Uri.encode(it.title)})")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { openItem(ctx, it) { m -> vm.toast(m) } } }, Modifier.fillMaxWidth(), small = true, icon = "pin")
             }
-            it.kind == "file" -> { Box2 { KV("Ukuran", Fmt.size(it.size)); KV("Sidik jari", (it.sha256?.take(12) ?: "-") + "…") }; SavePanel(vm, it) }
+            it.kind == "file" -> { SavePanel(vm, it); Box2 { KV("Ukuran", Fmt.size(it.size)); if (more) KV("Kode unik file", (it.sha256?.take(12) ?: "-") + "…") } }
             else -> Box2 { KV("Alamat", it.url ?: "", w.pr) }
         }
 
-        Field("Tag") {
+        // Bagian yang jarang dipakai disembunyikan di balik "Pilihan lain" supaya detail tidak panjang.
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.soft).clickable { more = !more }.padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                T(if (more) "Sembunyikan pilihan lain" else "Pilihan lain", 14, Bold)
+                if (!more) T("Tag, status, asal pesan, teks yang bisa dicari", 12, color = w.mu)
+            }
+            Ic(if (more) "x" else "chev", w.di, 18.dp)
+        }
+        if (more) Field("Tag") {
             HScroll {
                 it.tagList.forEach { tg -> Chip("#$tg  ✕", true) { vm.setTags(id, it.tagList - tg) } }
                 Chip("+ Tag", false) { vm.dialog = Dlg.Ask("Tag baru", "", "Contoh: urgent, menunggu-ttd") { n -> vm.setTags(id, it.tagList + n.split(',', ' ').filter { x -> x.isNotBlank() }) } }
@@ -218,9 +227,9 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
                 else Chip("Selalu simpan dari \u201c$key\u201d ke folder ini", false, icon = "folder") { vm.settings.setRule(key, it.folder); vm.toast("Aturan dibuat: $key \u2192 ${it.folder}") }
             }
         }
-        Field("Asal dan riwayat") {
+        if (more) Field("Dikirim oleh") {
             if (it.clean || sn.isEmpty()) Note("Tidak ada catatan pengirim untuk arsip ini.")
-            else if (!showSender) Note("Nama pengirim sedang disembunyikan (tombol mata di atas).", true)
+            else if (!showSender) Note("Nama pengirim sedang disembunyikan. Tampilkan lagi di Pengaturan, bagian Tampilan.", true)
             else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 sn.forEach { s -> Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) { Column(Modifier.weight(1f)) {
                     if (s.source == "Folder") { T("Pengirim tidak diketahui", 13.5, Bold); T("Masuk dari folder " + s.name, 12.5, color = w.mu) } else { T(s.name, 13.5, Bold); T(s.source + " · " + s.chat, 12.5, color = w.mu) } }
@@ -229,12 +238,12 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
                 if (it.kind == "link" && sn.size > 1) Note("Link yang sama dibagikan ${sn.size}x. Hanya satu arsip yang dibuat.")
             }
         }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.inp).border(1.dp, w.bd, RoundedCornerShape(14.dp)).clickable { showBody = !showBody }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { T("Teks yang diindeks untuk pencarian", 13.5, Semi, w.mu); Ic("chev", w.di, 18.dp) }
+        if (more) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.inp).border(1.dp, w.bd, RoundedCornerShape(14.dp)).clickable { showBody = !showBody }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) { T("Teks yang bisa dicari", 13.5, Semi, w.mu); Ic("chev", w.di, 18.dp) }
             if (showBody) T(body?.takeIf { b -> b.isNotBlank() } ?: if (it.enriched) "Belum ada teks yang terbaca dari item ini." else "Sedang dibaca di latar belakang…", 13, color = w.mu, lineHeight = 19)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Btn(if (it.pinned) "Lepas sematan" else "Sematkan", { vm.pin(listOf(id), !it.pinned) }, Modifier.weight(1f), small = true, icon = "star")
+            Btn(if (it.pinned) "Lepas dari atas" else "Sematkan di atas", { vm.pin(listOf(id), !it.pinned) }, Modifier.weight(1f), small = true, icon = "star")
         }
         Btn("Hapus ke Sampah", { vm.trashIds(listOf(id)) }, Modifier.fillMaxWidth(), BtnKind.Danger, "trash", small = true)
     }
@@ -247,7 +256,7 @@ fun AddSheet(vm: MainViewModel) {
     val ctx = LocalContext.current
     val folders by vm.folders.collectAsStateWithLifecycle()
     val trees by vm.settings.trees.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(vm.addTab.also { vm.addTab = "link" }) }
+    var tab by rememberSaveable { mutableStateOf(vm.addTab.let { t -> if (t == "link" || t == "ocr") "menu" else t }.also { vm.addTab = "menu" }) }
     var url by remember { mutableStateOf("") }
     var folder by remember { mutableStateOf(Repo.settings.lastFolder.ifBlank { folders.firstOrNull()?.name ?: "Umum" }) }
     var photoUri by remember { mutableStateOf<Uri?>(null) }
@@ -259,10 +268,22 @@ fun AddSheet(vm: MainViewModel) {
     val pickTree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { u -> if (u != null) vm.addTree(u) }
     val waHint = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents")
 
-    SheetFrame("Simpan ke brankas", { vm.sheet = null }) {
-        Note("Cara tercepat: di WhatsApp tekan lama pesan, pilih Bagikan, lalu pilih WorkVault. Link dan file langsung tersimpan.")
-        Seg(listOf("link" to "Link / File", "ocr" to "Kamera / OCR", "folder" to "Folder / WA Lama"), tab, { tab = it })
+    val takeScan = {
+        val f = File(ctx.cacheDir, "share").apply { mkdirs() }.let { d -> File(d, "Scan_${Fmt.stamp()}.jpg") }
+        val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f); photoUri = u; takePhoto.launch(u)
+    }
+    val title = when (tab) { "link" -> "Simpan link"; "folder" -> "Ambil dari folder WhatsApp"; "chat" -> "Impor link dari chat lama"; else -> "Simpan ke WorkVault" }
+    SheetFrame(title, { vm.sheet = null }, if (tab == "menu") null else ({ tab = "menu" })) {
         when (tab) {
+            "menu" -> {
+                Note("Paling mudah: di WhatsApp tekan lama pesan atau file, ketuk Bagikan, lalu pilih WorkVault. Atau pilih salah satu cara di bawah.")
+                ListRow("link", "Tempel atau ketik link", "Link INAPROC, Google Maps, Shopee, atau situs apa saja", { tab = "link" })
+                ListRow("upload", "Pilih file dari HP", "PDF, Excel, Word, foto, ZIP", { pickFiles.launch(arrayOf("*/*")) })
+                ListRow("camera", "Foto dokumen", "Surat jalan, faktur, brosur. Tulisannya dibaca agar bisa dicari", { takeScan() })
+                ListRow("image", "Ambil foto dari galeri", "Foto yang sudah ada di HP", { pickImages.launch("image/*") })
+                ListRow("folder", "Ambil otomatis dari folder WhatsApp", "File yang kamu terima masuk sendiri, termasuk bila pesannya dihapus", { tab = "folder" })
+                ListRow("chat", "Impor link dari chat lama", "Ambil semua link lama di satu grup sekaligus", { tab = "chat" })
+            }
             "link" -> {
                 Field("Alamat link") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -272,19 +293,15 @@ fun AddSheet(vm: MainViewModel) {
                     val d = when (Urls.classify(url.trim())) { "inaproc" -> "✓ Terdeteksi: produk INAPROC (harga dan PPN dibaca otomatis)"; "maps" -> "✓ Terdeteksi: lokasi Google Maps"; else -> if (url.isBlank()) "" else "Link web biasa: isinya dibaca agar bisa dicari" }
                     if (d.isNotBlank()) T(d, 12.5, color = w.mu)
                 }
-                Field("Folder") { HScroll { folders.forEach { f -> Chip(f.name, folder == f.name, icon = "folder") { folder = f.name } } } }
+                Field("Simpan ke folder") { HScroll { folders.forEach { f -> Chip(f.name, folder == f.name, icon = "folder") { folder = f.name } } } }
                 Btn("Simpan link", { vm.saveLink(url, folder); if (url.isNotBlank() && url.trim().startsWith("http", true)) vm.sheet = null }, Modifier.fillMaxWidth(), BtnKind.Pri, "check", enabled = url.isNotBlank())
-                Btn("Atau pilih file dari HP", { pickFiles.launch(arrayOf("*/*")) }, Modifier.fillMaxWidth(), icon = "upload")
             }
             "ocr" -> {
                 Hint("Foto surat jalan, faktur, atau brosur. Teks di dalam foto dibaca otomatis tanpa internet, jadi bisa dicari nanti.")
-                Btn("Ambil foto dokumen", {
-                    val f = File(ctx.cacheDir, "share").apply { mkdirs() }.let { d -> File(d, "Scan_${Fmt.stamp()}.jpg") }
-                    val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f); photoUri = u; takePhoto.launch(u)
-                }, Modifier.fillMaxWidth(), BtnKind.Pri, "camera")
+                Btn("Ambil foto dokumen", { takeScan() }, Modifier.fillMaxWidth(), BtnKind.Pri, "camera")
                 Btn("Pilih foto dari galeri", { pickImages.launch("image/*") }, Modifier.fillMaxWidth(), icon = "image")
             }
-            else -> {
+            "folder" -> {
                 Hint("Pantau folder WhatsApp Documents (dan Downloads) agar file baru masuk otomatis, termasuk bila pengirim menghapus pesannya.")
                 trees.forEach { tr ->
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.card).border(1.dp, w.bd, RoundedCornerShape(14.dp)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -295,6 +312,10 @@ fun AddSheet(vm: MainViewModel) {
                 Btn(if (trees.isEmpty()) "Deteksi folder WhatsApp otomatis" else "Deteksi ulang folder WhatsApp", { vm.autoSetup() }, Modifier.fillMaxWidth(), if (trees.isEmpty()) BtnKind.Pri else BtnKind.Normal, "sparkle")
                 Btn("Pilih folder manual (mis. Downloads)", { pickTree.launch(waHint) }, Modifier.fillMaxWidth(), icon = "folder")
                 if (trees.isNotEmpty()) Btn("Pindai arsip lama sekarang", { vm.scanOld() }, Modifier.fillMaxWidth(), icon = "refresh")
+                Btn("Impor link dari chat lama", { tab = "chat" }, Modifier.fillMaxWidth(), icon = "chat")
+            }
+            "chat" -> {
+                Hint("Link lama yang pernah dikirim di grup atau chat WhatsApp bisa diambil sekaligus lewat fitur Ekspor chat di WhatsApp.")
                 Btn("Impor chat WhatsApp (.txt / .zip)", { pickChat.launch(arrayOf("text/plain", "application/zip", "*/*")) }, Modifier.fillMaxWidth(), BtnKind.Pri, "chat")
                 T("Cara: di WhatsApp buka grup atau chat, ketuk ⋮ → Ekspor chat → Tanpa media → pilih WorkVault (langsung masuk), atau simpan ke Files lalu pilih banyak berkas di sini sekaligus. Berkas .zip dan .txt sama-sama dikenali. Link yang cocok aturan sumber dimasukkan dan duplikat dilewati.", 12.5, color = w.mu, lineHeight = 18)
             }
@@ -401,17 +422,17 @@ fun SavePanel(vm: MainViewModel, it: Item) {
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.copy(alpha = .12f)).border(1.dp, c.copy(alpha = .35f), RoundedCornerShape(16.dp)).padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Ic(if (st == "lost") "warn" else if (st == "wa") "chat" else "shield", c, 20.dp)
-            T(when (st) { "wa" -> "Masih asli (file WA)"; "lost" -> "Berkas hilang"; else -> "Aman (salin)" }, 15, FontWeight.ExtraBold, c)
+            T(when (st) { "wa" -> "Belum diamankan"; "lost" -> "File hilang dari HP"; else -> "Sudah aman" }, 15, FontWeight.ExtraBold, c)
         }
         T(when (st) {
-            "wa" -> "WorkVault hanya mencatat dan membaca isinya. Belum ada salinan, jadi tidak memakan ruang. Kalau pengirim menghapusnya dari WhatsApp, file ini bisa hilang."
-            "lost" -> "Berkas ini sudah tidak ada di HP: salinannya terhapus dan file aslinya tidak ditemukan. Hanya catatannya yang tersisa. Minta pengirim mengirim ulang, atau hapus dari daftar."
-            else -> "Salinan ada di WorkVault dan bebas kamu pindah atau hapus."
+            "wa" -> "File ini masih hanya ada di folder WhatsApp. WorkVault sudah mencatat dan membaca isinya, tapi kalau chat atau medianya dihapus, file ikut hilang."
+            "lost" -> "File ini sudah tidak ada di HP, jadi tidak bisa dibuka. Hanya catatannya yang tersisa. Minta pengirim mengirim ulang, atau hapus dari daftar."
+            else -> "WorkVault menyimpan salinannya sendiri, jadi file ini tetap ada walau chat WhatsApp dihapus."
         }, 13, color = w.mu, lineHeight = 19)
         val shown = if (st == "wa") it.origPath else copy
         if (shown != null) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(w.soft).padding(horizontal = 9.dp, vertical = 6.dp)) { T(shown.removePrefix("/storage/emulated/0/"), 11.5, color = w.tx, lineHeight = 16) }
         if (st == "lost") Btn("Hapus dari daftar", { vm.purgeNow(listOf(it.id)) }, Modifier.fillMaxWidth(), BtnKind.Danger, "trash", small = true)
-        if (st == "wa") Btn("Amankan (salin ke WorkVault)", { vm.secure(it.id) }, Modifier.fillMaxWidth(), BtnKind.Pri, "shield")
-        if (st == "safe" && origOk) Btn("Hapus salinan, kembali ke asli (file WA)", { vm.unsecure(it.id) }, Modifier.fillMaxWidth(), small = true)
+        if (st == "wa") Btn("Amankan (simpan salinan)", { vm.secure(it.id) }, Modifier.fillMaxWidth(), BtnKind.Pri, "shield")
+        if (st == "safe" && origOk) Btn("Hapus salinan (kembali hanya di WhatsApp)", { vm.unsecure(it.id) }, Modifier.fillMaxWidth(), small = true)
     }
 }

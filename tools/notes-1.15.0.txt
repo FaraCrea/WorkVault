@@ -1,10 +1,20 @@
 Tampilan baru yang lebih rapi dan mudah dipakai. Semua fitur lama tetap ada.
 - Tema premium baru: Zamrud Emas (terang, bawaan) dan Obsidian (gelap). Tema lama tetap bisa dipilih di Tampilan & tema.
-- Beranda: kartu Brankas kamu di atas daftar (jumlah link, file, yang sudah aman) dan tombol Amankan semua.
-- Pengguna baru disambut dengan 3 cara menyimpan dari WhatsApp.
-- Navigasi bawah: tombol Simpan di tengah, menu Panduan baru berbahasa sehari-hari.
-- Pengaturan dikelompokkan (Mulai di sini, Menangkap otomatis, Folder, Tampilan, Harga INAPROC, Penyimpanan & keamanan, Aplikasi).
+- Beranda lebih sederhana: kotak Cari selalu terlihat, lalu pilihan Semua, File, Link, dan Saring. Pilihan tanggal, folder, pengirim, jenis, dan keamanan file pindah ke lembar Saring.
+- Saat dibuka, Beranda menampilkan Semua arsip (dulu hanya Link, sehingga file yang baru disimpan tampak hilang).
+- Pemberitahuan digabung menjadi satu kartu "Perlu perhatianmu". Kartu file yang belum diamankan hanya muncul kalau memang ada.
+- Setiap arsip punya tombol berlabel Buka, Kirim, dan Amankan, serta menu ⋯ untuk catatan, ubah nama, pindah folder, sematkan, pengingat, pilih beberapa, dan hapus.
+- Istilah diganti bahasa sehari-hari: Belum diamankan, Sudah aman, File hilang dari HP.
+- Navigasi bawah: Beranda, Folder, Simpan, Panduan, Ke PC. Folder dibuka sebagai daftar besar yang mudah diketuk.
+- Simpan sekarang berupa daftar pilihan yang jelas: tempel link, pilih file, foto dokumen, foto dari galeri, ambil dari folder WhatsApp, impor link dari chat lama.
+- Saat memilih banyak arsip: Kirim, Pindah, Hapus, dan Lainnya (tag, salin ke folder, ekspor, bandingkan harga, kirim ke PC, status).
+- Detail arsip: bagian yang jarang dipakai (tag, status, asal pesan, teks yang bisa dicari) dilipat di "Pilihan lain".
+- Pengaturan: yang sering dipakai di atas, sisanya di "Pengaturan lanjutan". Tombol mata di atas layar pindah ke Pengaturan, Tampilan, Tampilkan nama pengirim.
+- Geser kiri/kanan untuk ganti folder kini mati secara bawaan (bisa dinyalakan lagi di Pengaturan lanjutan).
+- Tema premium baru: Zamrud Emas (terang, bawaan) dan Obsidian (gelap). Tema lama tetap bisa dipilih.
+- Pengguna baru disambut dengan 3 cara menyimpan dari WhatsApp, dan menu Panduan berbahasa sehari-hari.
 Perbaikan:
+- Tombol Catatan dulu menampilkan ikon file; kini ikon pena.
 - Link atau file yang ada di Sampah lalu dibagikan lagi kini kembali muncul, tidak lagi hilang diam-diam.
 - File baru dari folder WhatsApp tidak lagi ikut ke folder proyek terakhir lalu tersalin otomatis.
 - Pulihkan cadangan: file yang dulu hanya dibaca dari folder WhatsApp didaftarkan ulang tanpa disalin, jadi tidak muncul file ganda.

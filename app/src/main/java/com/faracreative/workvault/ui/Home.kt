@@ -143,7 +143,7 @@ fun extGroup(it: Item): String? {
         else -> if (it.sub == "img") "gambar" else "lain"
     }
 }
-val STATE_LABELS = listOf("wa" to "Masih asli (file WA)", "safe" to "Aman (salin)", "lost" to "Berkas hilang")
+val STATE_LABELS = listOf("wa" to "Belum diamankan", "safe" to "Sudah aman", "lost" to "File hilang dari HP")
 val EXT_LABELS = listOf("pdf" to "PDF", "excel" to "Excel / CSV", "word" to "Word", "ppt" to "PowerPoint", "gambar" to "Gambar / Foto", "zip" to "ZIP", "teks" to "Teks (.txt)", "lain" to "Lainnya")
 
 fun matchesFilter(it: Item, type: String, folder: String): Boolean {
@@ -245,9 +245,9 @@ private fun HomeScreenInner(vm: MainViewModel, pc: PcInfo, actions: HomeActions,
     Column(Modifier.fillMaxSize().background(w.bg)) {
         Column(Modifier.statusBarsPadding().background(w.bg).androidx_typeSwipe(vm, selecting)) {
             if (selecting) SelectionBar(vm, currentVisible, actions) else TopBar(vm, actions, showSender)
-            TypeTabs(vm, counts, liveType)
-            FilterRow(vm, all, senders, visFolders.map { it.name to w.folders[it.colorIdx % w.folders.size] }, liveFolder)
-            ActiveChips(vm)
+            if (!selecting && !vm.searchOpen) SearchEntry(vm)
+            QuickChips(vm, counts, liveType)
+            ActiveFilters(vm)
             SavedSearches(vm)
             if (swipe != "off") PagerDots(pages.size, pager.currentPage, if (swipe == "folder") ({ vm.folderMenuOpen = true }) else null)
             Box(Modifier.fillMaxWidth().height(1.dp).background(w.bd))
@@ -260,20 +260,20 @@ private fun HomeScreenInner(vm: MainViewModel, pc: PcInfo, actions: HomeActions,
             val rows = remember(visible, q) { buildRows(visible, q.isNotBlank()) }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 if (!selecting && q.isBlank()) {
-                    if (page == 0 && all.isNotEmpty() && vm.dateFilter == "all" && vm.senderFilter == "all" && vm.tagFilter == "all" && vm.extFilter == "all" && vm.stateFilter == "all") item(key = "hero") { VaultHero(vm, all, states) }
-                    if (vm.health.issues > 0) item(key = "health") { Strip("warn", "warn", "Penangkapan otomatis bisa terlewat: ${vm.health.issues} pengaturan perlu diperbaiki.", "Perbaiki") { vm.sheet = Sheet.Control("health") } }
-                    if (all.none { it.kind == "link" } && vm.linkTip && all.isNotEmpty()) item(key = "linktip") {
-                        Strip("price", "chat", "Link lama di WhatsApp belum masuk. Ekspor chat per grup lalu impor di sini.", "Impor") { vm.linkTip = false; vm.settings.linkTipDismissed = true; vm.addTab = "folder"; vm.sheet = Sheet.Add }
-                    }
+                    if (page == 0 && waCount > 0 && vm.stateFilter == "all") item(key = "hero") { VaultHero(vm, all, states) }
                     vm.clipUrl?.let { cu -> item(key = "clip") { ClipStrip(cu, { vm.saveClip() }, { vm.dismissClip() }) } }
-                    if (upd is com.faracreative.workvault.update.UpdateState.Available) item(key = "update") { Strip("price", "download", "WorkVault ${(upd as com.faracreative.workvault.update.UpdateState.Available).info.version} tersedia", "Perbarui") { vm.sheet = Sheet.Control("update") } }
-                    if (lostCount > 0 && vm.stateFilter == "all") item(key = "loststrip") { Strip("warn", "warn", "$lostCount item berkasnya sudah tidak ada di HP (tidak bisa dibuka).", "Rapikan") {
+                    val notices = ArrayList<Notice>()
+                    if (vm.health.issues > 0) notices += Notice("warn", "Ada ${vm.health.issues} izin yang mati, jadi link dari WhatsApp bisa terlewat.", "Perbaiki", true) { vm.sheet = Sheet.Control("health") }
+                    if (all.none { it.kind == "link" } && vm.linkTip && all.isNotEmpty()) notices += Notice("chat", "Link lama di grup WhatsApp belum masuk. Bisa diambil dari ekspor chat.", "Impor", false) { vm.linkTip = false; vm.settings.linkTipDismissed = true; vm.addTab = "chat"; vm.sheet = Sheet.Add }
+                    if (upd is com.faracreative.workvault.update.UpdateState.Available) notices += Notice("download", "WorkVault ${(upd as com.faracreative.workvault.update.UpdateState.Available).info.version} sudah tersedia.", "Perbarui", false) { vm.sheet = Sheet.Control("update") }
+                    if (lostCount > 0 && vm.stateFilter == "all") notices += Notice("warn", "$lostCount file sudah hilang dari HP dan tidak bisa dibuka lagi.", "Rapikan", true) {
                         val lostIds = states.filterValues { v -> v == "lost" }.keys.toList()
-                        vm.dialog = Dlg.Unsafe("Rapikan $lostCount item?", "Berkas $lostCount item ini sudah tidak ada di HP (salinan dan file aslinya tidak ditemukan), jadi tidak bisa dibuka. Yang tersisa hanya catatannya. Menghapus dari daftar tidak bisa dikembalikan dan tidak menyentuh file WhatsApp.",
+                        vm.dialog = Dlg.Unsafe("Rapikan $lostCount item?", "File $lostCount item ini sudah tidak ada di HP (salinan dan file aslinya tidak ditemukan), jadi tidak bisa dibuka. Yang tersisa hanya catatannya. Menghapus dari daftar tidak bisa dikembalikan dan tidak menyentuh file WhatsApp.",
                             "Hapus semua dari daftar", "Lihat daftarnya dulu", { vm.purgeNow(lostIds) }, { vm.clearFilters(); vm.stateFilter = "lost" })
-                    } }
+                    }
                     val chg = all.count { it.priceChanged }
-                    if (chg > 0 && vm.typeFilter != "price") item(key = "price") { Strip("price", "bolt", "$chg harga INAPROC berubah", "Lihat") { vm.typeFilter = "price" } }
+                    if (chg > 0 && vm.typeFilter != "price") notices += Notice("bolt", "$chg harga INAPROC berubah sejak terakhir dicek.", "Lihat", false) { vm.typeFilter = "price" }
+                    if (notices.isNotEmpty()) item(key = "notices") { AttentionCard(notices) }
                 }
                 if (q.isNotBlank() && ids != null) item(key = "count") { T("${visible.size} hasil untuk \u201c$q\u201d", 13, color = w.mu, modifier = Modifier.padding(start = 2.dp, top = 2.dp)) }
                 if (rows.isEmpty()) item(key = "empty") { if (all.isEmpty() && q.isBlank()) WelcomeEmpty(vm) else EmptyState(q.isNotBlank(), vm) }
@@ -315,13 +315,12 @@ fun TopBar(vm: MainViewModel, actions: HomeActions, showSender: Boolean) {
             val remindN = vm.items.collectAsStateWithLifecycle().value.count { it.remindAt != null }
             Box { IconBtn("bell", { vm.sheet = Sheet.Control("remind") }, w.tx)
                 if (remindN > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 3.dp).clip(CircleShape).background(w.wa).padding(horizontal = 5.dp, vertical = 1.dp)) { T(remindN.toString(), 10, FontWeight.ExtraBold, w.onwa) } }
-            IconBtn(if (showSender) "eye" else "eyeoff", { vm.settings.setShowSender(!showSender); vm.toast(if (showSender) "Pengirim disembunyikan" else "Pengirim ditampilkan") }, if (showSender) w.tx else w.wa, if (showSender) null else w.wabg)
             IconBtn("gear", { vm.sheet = Sheet.Control("main") }, w.tx)
         } else {
             IconBtn("back", { vm.searchOpen = false; vm.query = "" }, w.tx)
             Row(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(13.dp)).background(w.inp).border(1.dp, w.bd2, RoundedCornerShape(13.dp)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    if (vm.query.isEmpty()) T("Cari nama file, isi PDF, pengirim…", 14, color = w.di, maxLines = 1)
+                    if (vm.query.isEmpty()) T("Cari file, link, atau nama pengirim", 14, color = w.di, maxLines = 1)
                     BasicTextField(vm.query, { vm.query = it }, Modifier.fillMaxWidth().focusRequester(fr), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = w.tx, fontSize = 15.sp),
                         cursorBrush = SolidColor(w.pr), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }))
                 }
@@ -347,136 +346,7 @@ fun SelectionBar(vm: MainViewModel, visible: List<Item>, actions: HomeActions) {
     }
 }
 
-// ============================================================ tab jenis, filter, indikator folder
-@Composable
-fun TypeTabs(vm: MainViewModel, c: Triple<Int, Int, Int>, live: String = vm.typeFilter) {
-    val w = Wv
-    val tabs = listOf(Triple("file", "File", c.third), Triple("link", "Link", c.second), Triple("all", "Semua", c.first))
-    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 4.dp, bottom = 8.dp).clip(RoundedCornerShape(13.dp)).background(w.soft).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        tabs.forEach { (k, l, n) ->
-            val on = live == k
-            // tulisan selalu di tengah; angka ditempel di kanan sehingga jumlah digit tidak menggeser tulisan
-            // label + angka satu kelompok yang diletakkan tepat di tengah; lebar angka dikunci minimal supaya 1-2 digit tidak menggeser kelompok
-            Row(Modifier.weight(1f).height(38.dp).clip(RoundedCornerShape(10.dp)).background(if (on) w.card else Color.Transparent).clickable { vm.typeFilter = k }, Arrangement.Center, Alignment.CenterVertically) {
-                T(l, 14, Bold, if (on) w.pr else w.mu, maxLines = 1)
-                Spacer(Modifier.width(6.dp))
-                Box(Modifier.widthIn(min = 26.dp).clip(CircleShape).background(if (on) w.prbg else w.soft).padding(horizontal = 5.dp, vertical = 1.dp), Alignment.Center) { T(if (n > 999) "999+" else n.toString(), 11, Bold, if (on) w.pr else w.mu, maxLines = 1) }
-            }
-        }
-    }
-}
-
-private val DATE_LABELS = listOf("all" to "Semua tanggal", "today" to "Hari ini", "7d" to "7 hari terakhir", "30d" to "30 hari terakhir", "month" to "Bulan ini", "year" to "Tahun ini")
-
-/** Satu baris: Tanggal · Pengirim · Folder (paling kanan). Semuanya dropdown. */
-@Composable
-fun FilterRow(vm: MainViewModel, all: List<Item>, senders: Map<Long, List<Sender>>, folders: List<Pair<String, Color>>, shown: String) {
-    val w = Wv
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    var dateMenu by remember { mutableStateOf(false) }
-    var senderMenu by remember { mutableStateOf(false) }
-    var folderMenu by remember { mutableStateOf(false) }
-    var extMenu by remember { mutableStateOf(false) }
-    val fmt = remember { java.text.SimpleDateFormat("d MMM", java.util.Locale("id", "ID")) }
-    val dateLabel = when (vm.dateFilter) {
-        "all" -> "Tanggal"
-        "custom" -> fmt.format(vm.dateFrom) + "–" + fmt.format(vm.dateTo.coerceAtMost(System.currentTimeMillis()))
-        else -> DATE_LABELS.first { it.first == vm.dateFilter }.second
-    }
-    val names = remember(all, senders) {
-        val ids = all.map { it.id }.toSet()
-        senders.filterKeys { it in ids }.values.flatten().filter { it.source != "Folder" }.map { it.name }.filter { it.isNotBlank() }.groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key to it.value }
-    }
-    fun pick(from: Boolean, then: (Long) -> Unit) {
-        val c = java.util.Calendar.getInstance()
-        android.app.DatePickerDialog(ctx, { _, y, m, d ->
-            val k = java.util.Calendar.getInstance().apply { set(y, m, d, if (from) 0 else 23, if (from) 0 else 59, if (from) 0 else 59); set(java.util.Calendar.MILLISECOND, if (from) 0 else 999) }
-            then(k.timeInMillis)
-        }, c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH)).apply { setTitle(if (from) "Dari tanggal" else "Sampai tanggal") }.show()
-    }
-    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        Box(Modifier.weight(1f)) {
-            DropChip(dateLabel, vm.dateFilter != "all") { dateMenu = true }
-            DropdownMenu(dateMenu, { dateMenu = false }, modifier = Modifier.background(w.card)) {
-                DATE_LABELS.forEach { (k, l) -> DropdownMenuItem(text = { T(l, 14, if (vm.dateFilter == k) Bold else Semi) }, onClick = { dateMenu = false; vm.dateFilter = k }) }
-                DropdownMenuItem(text = { T("Pilih rentang\u2026", 14, Semi) }, onClick = { dateMenu = false; pick(true) { f -> pick(false) { t -> vm.dateFrom = f; vm.dateTo = maxOf(t, f); vm.dateFilter = "custom" } } })
-            }
-        }
-        Box(Modifier.weight(1f)) {
-            DropChip(if (vm.senderFilter == "all") "Pengirim" else vm.senderFilter, vm.senderFilter != "all") { senderMenu = true }
-            DropdownMenu(senderMenu, { senderMenu = false }, modifier = Modifier.background(w.card).heightIn(max = 360.dp)) {
-                DropdownMenuItem(text = { T("Semua pengirim", 14, if (vm.senderFilter == "all") Bold else Semi) }, onClick = { senderMenu = false; vm.senderFilter = "all" })
-                if (names.isEmpty()) DropdownMenuItem(text = { T("Belum ada pengirim tercatat", 13, color = w.mu) }, onClick = { senderMenu = false })
-                names.forEach { (n, c) -> DropdownMenuItem(text = { T("$n · $c", 14, if (vm.senderFilter == n) Bold else Semi, maxLines = 1) }, onClick = { senderMenu = false; vm.senderFilter = n }) }
-            }
-        }
-        Box(Modifier.weight(0.95f)) {
-            val extLabel = EXT_LABELS.firstOrNull { it.first == vm.extFilter }?.second ?: STATE_LABELS.firstOrNull { it.first == vm.stateFilter }?.second
-            DropChip(extLabel ?: "Jenis", vm.extFilter != "all" || vm.stateFilter != "all") { extMenu = true }
-            DropdownMenu(extMenu, { extMenu = false }, modifier = Modifier.background(w.card).heightIn(max = 380.dp)) {
-                DropdownMenuItem(text = { T("Semua jenis", 14, if (vm.extFilter == "all") Bold else Semi) }, onClick = { extMenu = false; vm.extFilter = "all" })
-                val cnt = all.mapNotNull { extGroup(it) }.groupingBy { it }.eachCount()
-                EXT_LABELS.filter { (k, _) -> (cnt[k] ?: 0) > 0 || vm.extFilter == k }.forEach { (k, l) ->
-                    DropdownMenuItem(text = { T(l, 14, if (vm.extFilter == k) Bold else Semi) }, trailingIcon = { T((cnt[k] ?: 0).toString(), 12, color = w.di) }, onClick = { extMenu = false; vm.extFilter = k })
-                }
-                if (cnt.isEmpty()) DropdownMenuItem(text = { T("Belum ada file", 13, color = w.mu) }, onClick = { extMenu = false })
-                Box(Modifier.fillMaxWidth().height(1.dp).background(w.bd))
-                T("STATUS SIMPAN", 11, Bold, w.di, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 2.dp))
-                STATE_LABELS.forEach { (k, l) -> DropdownMenuItem(text = { T(l, 14, if (vm.stateFilter == k) Bold else Semi) }, onClick = { extMenu = false; vm.stateFilter = if (vm.stateFilter == k) "all" else k }) }
-            }
-        }
-        Box(Modifier.weight(1.15f)) {
-            DropChip(if (shown == "all") "Folder" else shown, shown != "all") { folderMenu = true }
-            DropdownMenu(folderMenu, { folderMenu = false }, modifier = Modifier.background(w.card).heightIn(max = 380.dp)) {
-                DropdownMenuItem(text = { T("Semua folder", 14, if (shown == "all") Bold else Semi) }, trailingIcon = { T(all.size.toString(), 12, color = w.di) }, onClick = { folderMenu = false; vm.folderFilter = "all" })
-                folders.forEach { (n, c) ->
-                    DropdownMenuItem(
-                        text = { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Box(Modifier.size(9.dp).clip(RoundedCornerShape(3.dp)).background(c)); T(n, 14, if (shown == n) Bold else Semi, maxLines = 1) } },
-                        trailingIcon = { T(all.count { it.folder == n }.toString(), 12, color = w.di) },
-                        onClick = { folderMenu = false; vm.folderFilter = n })
-                }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(w.bd))
-                DropdownMenuItem(text = { T("+ Folder baru", 14, Semi, w.pr) }, onClick = { folderMenu = false; vm.dialog = Dlg.Ask("Nama folder proyek baru", "", "Contoh: Proyek RS Kota") { n -> vm.addFolder(n) } })
-                DropdownMenuItem(text = { T("Kelola folder\u2026", 14, Semi) }, onClick = { folderMenu = false; vm.sheet = Sheet.Control("folders") })
-            }
-        }
-    }
-}
-
-@Composable
-fun DropChip(label: String, on: Boolean, onClick: () -> Unit) {
-    val w = Wv
-    Row(Modifier.fillMaxWidth().height(36.dp).clip(RoundedCornerShape(11.dp)).background(if (on) w.prbg else w.inp).border(1.dp, if (on) w.pr else w.bd, RoundedCornerShape(11.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        T(label, 13, Semi, if (on) w.pr else w.mu, maxLines = 1, modifier = Modifier.weight(1f))
-        T("\u25BE", 11, color = if (on) w.pr else w.mu)
-    }
-}
-
-/** Chip kecil bisa-dihapus untuk filter yang tidak punya dropdown (tag, harga berubah, dll). */
-@Composable
-fun ActiveChips(vm: MainViewModel) {
-    val w = Wv
-    val special = when (vm.typeFilter) { "price" -> "Harga berubah"; "pin" -> "Disematkan"; "todo" -> "Perlu tindak"; "clean" -> "Mandiri"; else -> null }
-    if (special == null && vm.tagFilter == "all" && vm.stateFilter == "all") return
-    Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-        if (special != null) Chip("$special  \u2715", true) { vm.typeFilter = "link" }
-        if (vm.tagFilter != "all") Chip("#${vm.tagFilter}  \u2715", true) { vm.tagFilter = "all" }
-        if (vm.stateFilter != "all") {
-            val items = vm.items.collectAsStateWithLifecycle().value
-            Chip((STATE_LABELS.firstOrNull { it.first == vm.stateFilter }?.second ?: "") + "  \u2715", true) { vm.stateFilter = "all" }
-            if (vm.stateFilter == "lost") Chip("Hapus semua dari daftar", false, icon = "trash") {
-                val ids = items.filter { it.kind == "file" && vm.states.value[it.id] == "lost" }.map { it.id }
-                vm.dialog = Dlg.Confirm("Hapus ${ids.size} item dari daftar?", "Berkasnya sudah tidak ada di HP, jadi yang dihapus hanya catatannya. Tidak bisa dikembalikan.", "Hapus dari daftar", true) { vm.purgeNow(ids); vm.stateFilter = "all" }
-            }
-            if (vm.stateFilter == "wa") Chip("Amankan semua", false, icon = "shield") {
-                val ids = items.filter { it.kind == "file" && vm.states.value[it.id] == "wa" }.map { it.id }
-                vm.dialog = Dlg.Confirm("Salin ${ids.size} file ke WorkVault?", "File asli di WhatsApp tidak diubah. Salinannya memakan ruang penyimpanan HP.", "Salin semua", false) { vm.secureAll(ids) }
-            }
-        }
-    }
-}
-
+// ============================================================ indikator halaman (saringan pindah ke Simple.kt)
 @Composable
 fun PagerDots(n: Int, cur: Int, onClick: (() -> Unit)? = null) {
     val w = Wv
@@ -516,50 +386,57 @@ fun EmptyState(searching: Boolean, vm: MainViewModel) {
 }
 
 // ============================================================ kartu
+/*
+ * Kartu 1.15: judul dulu, lalu dua baris keterangan biasa (jenis, ukuran, tanggal; pengirim, folder),
+ * lalu tombol berlabel Buka / Kirim (+ Amankan bila perlu) dan menu ⋯ untuk aksi lain.
+ * Penanda keamanan hanya muncul bila ada yang perlu dilakukan, supaya kartu tidak ramai.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ItemCard(vm: MainViewModel, it: Item, senders: List<Sender>, showSender: Boolean, q: String, actions: HomeActions, saveSt: String?) {
     val w = Wv
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val showStatus by vm.settings.showStatus.collectAsStateWithLifecycle()
     val fresh = it.isNew   // "BARU" hilang saat item dibuka
-    val stateBar = when (saveSt) { "wa" -> w.wa; "lost" -> w.er; "safe" -> if (it.kind == "file") w.ok else null; else -> null }
     val t = tinfo(it)
     val sel = it.id in vm.selection
     val selecting = vm.selection.isNotEmpty()
-    val pinColor = if (w.dark) Color(0xFFFFD54A) else Color(0xFFF2A900)
+    val pinColor = if (w.dark) Color(0xFFFFD54A) else Color(0xFFB07D00)
     val shape = RoundedCornerShape(18.dp)
-    val body by produceState<String?>(null, it.id, it.enriched, q) { value = if (it.kind == "file" || it.sub == "web" || q.isNotBlank()) withContext(Dispatchers.IO) { Repo.dao.bodyFor(it.id) } else null }
+    val body by produceState<String?>(null, it.id, it.enriched, q) { value = if (it.sub == "web" || q.isNotBlank()) withContext(Dispatchers.IO) { Repo.dao.bodyFor(it.id) } else null }
     val why = whyField(it, senders, showSender, q)
+    val (meta1, meta2) = metaLines(it, t.label, senders, showSender)
 
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(w.card).background(if (it.pinned) pinColor.copy(alpha = if (w.dark) .07f else .09f) else Color.Transparent)
-            .drawBehind { stateBar?.let { c -> drawRect(c, size = androidx.compose.ui.geometry.Size(4.dp.toPx(), size.height)) } }
-            .border(if (sel || fresh || it.pinned) 1.5.dp else 1.dp, if (sel) w.pr else if (it.pinned) pinColor.copy(alpha = .7f) else if (fresh) w.pr.copy(alpha = .55f) else w.bd, shape)
+        Modifier.fillMaxWidth().clip(shape).background(w.card)
+            .border(if (sel) 2.dp else 1.dp, if (sel) w.pr else if (fresh) w.pr.copy(alpha = .45f) else w.bd, shape)
             .combinedClickable(onClick = { if (selecting) vm.toggleSelect(it.id) else vm.openDetail(it.id) }, onLongClick = { vm.toggleSelect(it.id) })
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(9.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (selecting) Ic(if (sel) "select" else "circle", if (sel) w.pr else w.di, 22.dp)
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.clip(RoundedCornerShape(8.dp)).background(t.color.copy(alpha = .15f)).padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Ic(t.icon, t.color, 14.dp); T(t.label, 12, FontWeight.ExtraBold, t.color, maxLines = 1)
-                }
-                if (it.pinned) Ic("star", pinColor, 22.dp, filled = true)
-                if (fresh) Box(Modifier.clip(RoundedCornerShape(6.dp)).background(w.pr).padding(horizontal = 7.dp, vertical = 2.dp)) { T("BARU", 11, FontWeight.ExtraBold, w.onpr) }
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(t.color.copy(alpha = .15f)), Alignment.Center) {
+                if (selecting) Ic(if (sel) "select" else "circle", if (sel) w.pr else w.di, 22.dp) else Ic(t.icon, t.color, 21.dp)
             }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text(highlight(it.title, q, w.hl), color = w.tx, fontSize = 15.5.sp, fontWeight = Bold, lineHeight = 21.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                T(meta1, 12.5, color = w.mu, maxLines = 1)
+                if (meta2.isNotBlank()) Text(highlight(meta2, q, w.hl), color = w.mu, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (fresh) Box(Modifier.clip(RoundedCornerShape(6.dp)).background(w.pr).padding(horizontal = 7.dp, vertical = 2.dp)) { T("BARU", 10.5, FontWeight.ExtraBold, w.onpr) }
+                if (it.pinned) Ic("star", pinColor, 20.dp, filled = true)
+            }
+        }
+
+        if (saveSt == "wa" || saveSt == "lost" || (showStatus && it.status != "baru")) Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (saveSt == "wa" || saveSt == "lost") SaveChip(it, saveSt)
             if (showStatus) {
                 val sc = statusColor(it.status)
                 Row(Modifier.height(26.dp).clip(CircleShape).background(sc.copy(alpha = .15f)).clickable { vm.cycleStatus(it) }.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     Box(Modifier.size(6.dp).clip(CircleShape).background(sc)); T(statusLabel(it.status), 11.5, Bold, sc)
                 }
             }
-            T(Fmt.dayShort(it.createdAt), 12.5, color = w.di, maxLines = 1)
-        }
-
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (saveSt != null) SaveChip(it, saveSt)
-            if (senders.size > 1 && showSender && !it.clean) Row(Modifier.height(26.dp).clip(CircleShape).background(w.prbg).padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) { T("Dikirim ${senders.size} orang", 12, Bold, w.pr, maxLines = 1) }
         }
 
         if (it.priceChanged && it.prevTotal != null) {
@@ -568,8 +445,6 @@ fun ItemCard(vm: MainViewModel, it: Item, senders: List<Sender>, showSender: Boo
                 Ic("bolt", w.wa, 17.dp); T("Harga ${if (up) "naik" else "turun"} ${Fmt.rupiah(Math.abs(it.total - it.prevTotal))}", 13, FontWeight.ExtraBold, w.wa, modifier = Modifier.weight(1f)); T("sebelumnya ${Fmt.rupiah(it.prevTotal)}", 12, color = w.mu)
             }
         }
-
-        Text(highlight(it.title, q, w.hl), color = w.tx, fontSize = 16.sp, fontWeight = Bold, lineHeight = 22.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
 
         when (it.sub) {
             "inaproc" -> {
@@ -616,10 +491,10 @@ fun ItemCard(vm: MainViewModel, it: Item, senders: List<Sender>, showSender: Boo
                         T(Urls2.host(it.url), 12.5, color = w.di, maxLines = 1)
                         if (!b.isNullOrBlank()) Text(highlight(snippet(b, q), q, w.hl), color = w.mu, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     }
-                } else if (!b.isNullOrBlank()) Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).clip(RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp)).background(w.soft)) {
+                } else if (!b.isNullOrBlank() && q.isNotBlank()) Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min).clip(RoundedCornerShape(topEnd = 8.dp, bottomEnd = 8.dp)).background(w.soft)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(w.pr))
                     Text(highlight(snippet(b, q), q, w.hl), Modifier.padding(horizontal = 10.dp, vertical = 7.dp), color = w.mu, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                } else T(if (it.kind == "file") Fmt.size(it.size) + if (!it.enriched) " · membaca isi…" else "" else Urls2.host(it.url), 13, color = w.mu)
+                } else if (it.kind == "file" && !it.enriched) T("Sedang membaca isi file…", 12.5, color = w.di)
             }
         }
 
@@ -637,19 +512,12 @@ fun ItemCard(vm: MainViewModel, it: Item, senders: List<Sender>, showSender: Boo
         }
         if (it.remindAt != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Ic("bell", w.wa, 15.dp); T("Pengingat: ${Fmt.remind(it.remindAt)}", 12.5, Bold, w.wa) }
 
-        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            val s0 = senders.firstOrNull()
-            val who = if (showSender && !it.clean && s0 != null && s0.source != "Folder") s0.name + (if (senders.size > 1) " +${senders.size - 1}" else "") else null
-            Text(buildAnnotatedString {
-                if (who != null) { withStyle(SpanStyle(color = w.mu, fontWeight = Semi)) { append(highlight(who, q, w.hl)) }; append("  \u00B7  ") }
-                append(it.folder)
-            }, color = w.di, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (!selecting && saveSt == "wa") Row(Modifier.height(32.dp).clip(RoundedCornerShape(10.dp)).background(w.prbg).clickable { vm.secure(it.id) }.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Ic("shield", w.pr, 15.dp); T("Amankan", 12, FontWeight.ExtraBold, w.pr) }
-            if (!selecting) {
-                SmallAct("share", "Kirim") { actions.share(listOf(it.id)) }
-                SmallAct("pen", "Catatan") { vm.dialog = Dlg.Ask("Catatan untuk arsip ini", it.note ?: "", "Tulis catatan\u2026") { n -> vm.setNote(it.id, n) } }
-                SmallAct("edit", "Ubah nama") { vm.dialog = Dlg.Ask("Ubah nama", it.title, "Nama baru") { n -> vm.rename(it.id, n) } }
-            }
+        if (!selecting) Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CardAction("open", "Buka", primary = true) { openItem(ctx, it) { m -> vm.toast(m) } }
+            CardAction("share", "Kirim") { actions.share(listOf(it.id)) }
+            if (saveSt == "wa") CardAction("shield", "Amankan") { vm.secure(it.id) }
+            Spacer(Modifier.weight(1f))
+            CardMenu(vm, it)
         }
     }
 }
@@ -687,8 +555,8 @@ fun CardBtn(label: String, icon: String, primary: Boolean, modifier: Modifier, o
 fun BottomNav(vm: MainViewModel, pc: PcInfo, actions: HomeActions) {
     val w = Wv
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(w.s1).border(1.dp, w.bd, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).navigationBarsPadding().padding(horizontal = 6.dp, vertical = 6.dp), Arrangement.SpaceAround, Alignment.CenterVertically) {
-        NavItem("home", "Beranda", !vm.searchOpen, false) { vm.clearFilters(); vm.query = ""; vm.searchOpen = false }
-        NavItem("search", "Cari", vm.searchOpen, false) { vm.searchOpen = true }
+        NavItem("home", "Beranda", vm.sheet == null && !vm.searchOpen, false) { vm.clearFilters(); vm.query = ""; vm.searchOpen = false; vm.sheet = null }
+        NavItem("folder", "Folder", vm.sheet == Sheet.Folders, false) { vm.sheet = Sheet.Folders }
         SaveFab(vm.sheet == Sheet.Add) { vm.sheet = Sheet.Add }
         NavItem("book", "Panduan", vm.sheet == Sheet.Control("guide"), false) { vm.sheet = Sheet.Control("guide") }
         NavItem("pc", if (pc.on) "PC aktif" else "Ke PC", false, pc.on) { vm.sheet = Sheet.Pc }
@@ -704,26 +572,31 @@ fun NavItem(icon: String, label: String, on: Boolean, dot: Boolean, onClick: () 
     }
 }
 
+/** Bar aksi saat memilih beberapa arsip: 3 aksi utama berlabel jelas + "Lainnya" untuk sisanya. */
 @Composable
 fun ActionBar(vm: MainViewModel, actions: HomeActions) {
     val w = Wv
     val sel = vm.selectedItems()
     val canCompare = sel.count { it.sub == "inaproc" && it.dpp > 0 } >= 2
-    var statusMenu by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().background(w.s1).border(1.dp, w.bd).navigationBarsPadding().padding(horizontal = 4.dp, vertical = 4.dp), Arrangement.SpaceAround) {
+    val statusOn = vm.settings.showStatus.collectAsStateWithLifecycle().value
+    val pcOn = com.faracreative.workvault.pc.PcState.state.collectAsStateWithLifecycle().value.on
+    var more by remember { mutableStateOf(false) }
+    Row(Modifier.fillMaxWidth().background(w.s1).border(1.dp, w.bd).navigationBarsPadding().padding(horizontal = 6.dp, vertical = 6.dp), Arrangement.SpaceAround) {
+        ActItem("share", "Kirim", true, modifier = Modifier.weight(1f)) { actions.share(vm.selection.toList()) }
         ActItem("move", "Pindah", true, modifier = Modifier.weight(1f)) { vm.dialog = Dlg.Folders("Pindahkan ke folder", null) { f -> vm.move(vm.selection, f); vm.clearSelection() } }
-        if (vm.settings.showStatus.collectAsStateWithLifecycle().value) Box(Modifier.weight(1f), Alignment.Center) { ActItem("circle", "Status", true) { statusMenu = true }
-            DropdownMenu(statusMenu, { statusMenu = false }, modifier = Modifier.background(w.card)) {
-                listOf("baru" to "Baru", "proses" to "Diproses", "selesai" to "Selesai").forEach { (k, l) -> DropdownMenuItem(text = { T(l, 14, Semi) }, onClick = { statusMenu = false; vm.setStatus(vm.selection, k); vm.clearSelection() }) }
+        ActItem("trash", "Hapus", true, w.er, Modifier.weight(1f)) { vm.trashIds(vm.selection) }
+        Box(Modifier.weight(1f), Alignment.Center) {
+            ActItem("more", "Lainnya", true, modifier = Modifier.fillMaxWidth()) { more = true }
+            DropdownMenu(more, { more = false }, modifier = Modifier.background(w.card)) {
+                fun go(f: () -> Unit) { more = false; f() }
+                MenuRow("pen", "Tambah tag") { go { vm.dialog = Dlg.Ask("Tambah tag ke ${vm.selection.size} arsip", "", "Contoh: urgent") { n -> n.split(',', ' ').filter { x -> x.isNotBlank() }.forEach { t -> vm.addTagBulk(vm.selection.toList(), t) }; vm.clearSelection() } } }
+                MenuRow("copy", "Salin ke folder lain") { go { vm.dialog = Dlg.Folders("Salin ke folder", null) { f -> vm.copyToFolder(vm.selection.toList(), f); vm.clearSelection() } } }
+                MenuRow("download", "Ekspor (ZIP, Excel, CSV)") { go { actions.export(vm.selection.toList(), "Pilihan") } }
+                if (canCompare) MenuRow("compare", "Bandingkan harga") { go { actions.compare(sel.filter { it.sub == "inaproc" && it.dpp > 0 }.map { it.id }) } }
+                if (pcOn) MenuRow("pc", "Kirim ke PC") { go { val n = vm.selection.size; vm.toast(if (com.faracreative.workvault.pc.PcState.push(vm.selection.toList())) "$n arsip dikirim ke PC" else "Koneksi PC sedang mati"); vm.clearSelection() } }
+                if (statusOn) listOf("baru" to "Tandai Baru", "proses" to "Tandai Diproses", "selesai" to "Tandai Selesai").forEach { (k, l) -> MenuRow("circle", l) { go { vm.setStatus(vm.selection, k); vm.clearSelection() } } }
             }
         }
-        ActItem("pen", "Tag", true, modifier = Modifier.weight(1f)) { vm.dialog = Dlg.Ask("Tambah tag ke ${vm.selection.size} arsip", "", "Contoh: urgent") { n -> n.split(',', ' ').filter { x -> x.isNotBlank() }.forEach { t -> vm.addTagBulk(vm.selection.toList(), t) }; vm.clearSelection() } }
-        ActItem("copy", "Salin", true, modifier = Modifier.weight(1f)) { vm.dialog = Dlg.Folders("Salin ke folder", null) { f -> vm.copyToFolder(vm.selection.toList(), f); vm.clearSelection() } }
-        ActItem("share", "Kirim", true, modifier = Modifier.weight(1f)) { actions.share(vm.selection.toList()) }
-        if (com.faracreative.workvault.pc.PcState.state.collectAsStateWithLifecycle().value.on) ActItem("pc", "Ke PC", true, modifier = Modifier.weight(1f)) { val n = vm.selection.size; vm.toast(if (com.faracreative.workvault.pc.PcState.push(vm.selection.toList())) "$n arsip dikirim ke PC" else "Koneksi PC sedang mati"); vm.clearSelection() }
-        ActItem("compare", "Banding", canCompare, modifier = Modifier.weight(1f)) { actions.compare(sel.filter { it.sub == "inaproc" && it.dpp > 0 }.map { it.id }) }
-        ActItem("download", "Ekspor", true, modifier = Modifier.weight(1f)) { actions.export(vm.selection.toList(), "Pilihan") }
-        ActItem("trash", "Hapus", true, w.er, Modifier.weight(1f)) { vm.trashIds(vm.selection) }
     }
 }
 
@@ -766,10 +639,10 @@ fun SaveChip(it: Item, st: String) {
     val w = Wv
     val file = it.kind == "file"
     val (label, color, icon) = when (st) {
-        "wa" -> Triple("Masih asli (file WA)", w.wa, "chat")
-        "lost" -> Triple("Berkas hilang", w.er, "warn")
+        "wa" -> Triple("Belum diamankan", w.wa, "chat")
+        "lost" -> Triple("File hilang dari HP", w.er, "warn")
         "new" -> Triple("Baru dicatat", w.wa, "chat")
-        else -> Triple(if (file) "Aman (salin)" else "Aman (tersimpan)", w.ok, "shield")
+        else -> Triple(if (file) "Sudah aman" else "Tersimpan", w.ok, "shield")
     }
     val dashed = st == "wa" || st == "new"
     Row(Modifier.height(26.dp).clip(CircleShape).background(color.copy(alpha = .13f))

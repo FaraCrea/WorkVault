@@ -169,7 +169,7 @@ class Settings(ctx: Context) {
     fun setPpnPct(v: Double) { _ppn.value = v; p.edit().putFloat("ppnPct", v.toFloat()).apply() }
 
     // ---- geser kiri/kanan di Beranda: "folder" (ganti folder) | "type" (ganti Semua/Link/File) | "off"
-    private val _swipe = MutableStateFlow(p.getString("swipeMode", "folder") ?: "folder")
+    private val _swipe = MutableStateFlow(p.getString("swipeMode", "off") ?: "off")
     val swipeMode: StateFlow<String> = _swipe
     fun setSwipeMode(v: String) { _swipe.value = v; p.edit().putString("swipeMode", v).apply() }
 

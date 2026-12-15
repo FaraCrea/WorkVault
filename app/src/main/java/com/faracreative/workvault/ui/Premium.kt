@@ -39,63 +39,32 @@ fun greeting(): String = when (Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
     else -> "Selamat malam"
 }
 
-/** Kartu ringkasan di atas daftar: berapa yang tersimpan, berapa yang sudah aman, dan satu tombol untuk mengamankan sisanya. */
+/**
+ * Kartu keamanan di atas daftar (1.15): hanya muncul bila ada file yang belum diamankan.
+ * Satu kalimat masalah, satu kalimat akibat, satu tombol. Tidak ada angka statistik yang membingungkan.
+ */
 @Composable
 fun VaultHero(vm: MainViewModel, all: List<Item>, states: Map<Long, String>) {
     val w = Wv
-    val links = remember(all) { all.count { it.kind == "link" } }
-    val files = all.size - links
-    val safe = remember(states) { states.values.count { it == "safe" } }
     val wa = remember(states) { states.values.count { it == "wa" } }
-    val lost = remember(states) { states.values.count { it == "lost" } }
-    val fileTotal = safe + wa + lost
-    val shape = RoundedCornerShape(22.dp)
+    if (wa == 0) return
+    val shape = RoundedCornerShape(20.dp)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(w.card).background(w.sheen).border(1.dp, w.gold.copy(alpha = .35f), shape).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(w.grad), Alignment.Center) { Ic("shield", w.onpr, 22.dp) }
+            Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(w.grad), Alignment.Center) { Ic("shield", w.onpr, 21.dp) }
             Column(Modifier.weight(1f)) {
-                T(greeting(), 12.5, Semi, w.mu)
-                T("Brankas kamu", 19, FontWeight.ExtraBold, maxLines = 1)
+                T("$wa file belum diamankan", 16.5, FontWeight.ExtraBold, maxLines = 1)
+                T("Masih hanya ada di WhatsApp", 12.5, Semi, w.gold, maxLines = 1)
             }
-            Box(Modifier.clip(CircleShape).background(w.gold.copy(alpha = .14f)).padding(horizontal = 10.dp, vertical = 4.dp)) { T("${all.size} arsip", 12, Bold, w.gold) }
         }
+        T("Kalau chat atau medianya dihapus, file ikut hilang. Amankan supaya WorkVault menyimpan salinannya sendiri.", 13, color = w.mu, lineHeight = 19)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            HeroStat("link", "Link", links.toString(), w.pr, Modifier.weight(1f)) { vm.clearFilters(); vm.typeFilter = "link" }
-            HeroStat("file", "File", files.toString(), w.pr, Modifier.weight(1f)) { vm.clearFilters(); vm.typeFilter = "file" }
-            HeroStat("check", "Aman", safe.toString(), w.ok, Modifier.weight(1f)) { vm.clearFilters(); vm.typeFilter = "file"; vm.stateFilter = "safe" }
+            Btn("Amankan sekarang", { vm.secureAll(states.filterValues { it == "wa" }.keys) }, Modifier.weight(1f), BtnKind.Pri, icon = "shield", small = true)
+            Btn("Lihat dulu", { vm.clearFilters(); vm.stateFilter = "wa" }, Modifier.weight(1f), small = true)
         }
-        if (fileTotal > 0) {
-            // Bilah kemajuan: bagian file yang sudah punya salinan sendiri (tidak hilang bila chat WhatsApp dihapus).
-            val frac = safe.toFloat() / fileTotal
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(w.soft2)) {
-                    if (frac > 0f) Box(Modifier.fillMaxWidth(frac).height(8.dp).clip(CircleShape).background(w.grad))
-                }
-                T(
-                    when {
-                        wa == 0 && lost == 0 -> "Semua file sudah punya salinan sendiri. Aman walau chat WhatsApp dihapus."
-                        wa > 0 -> "$wa file masih hanya ada di folder WhatsApp. Kalau chat atau medianya dihapus, file ikut hilang."
-                        else -> "$lost file sudah tidak ada di HP. Catatannya masih tersimpan."
-                    }, 12.5, color = w.mu, lineHeight = 18,
-                )
-            }
-        }
-        if (wa > 0) {
-            Btn("Amankan $wa file sekarang", { vm.secureAll(states.filterValues { it == "wa" }.keys) }, Modifier.fillMaxWidth(), BtnKind.Pri, icon = "shield", small = true)
-        }
-    }
-}
-
-@Composable
-private fun HeroStat(icon: String, label: String, value: String, tint: Color, modifier: Modifier, onClick: () -> Unit) {
-    val w = Wv
-    Column(modifier.clip(RoundedCornerShape(14.dp)).background(w.s1.copy(alpha = if (w.dark) .55f else .85f)).border(1.dp, w.bd, RoundedCornerShape(14.dp)).clickable(onClick = onClick).padding(horizontal = 10.dp, vertical = 9.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { Ic(icon, tint, 14.dp); T(label, 11.5, Semi, w.mu, maxLines = 1) }
-        T(value, 18, FontWeight.ExtraBold, w.tx, maxLines = 1)
     }
 }
 
@@ -114,7 +83,7 @@ fun WelcomeEmpty(vm: MainViewModel) {
         SectionLabel("3 cara menyimpan")
         WayRow("1", "share", "Bagikan dari WhatsApp", "Tekan lama pesan, file, atau link, pilih Bagikan, lalu pilih WorkVault.") { vm.openSheet(Sheet.Control("guide")) }
         WayRow("2", "bell", "Tangkap otomatis", "Izinkan WorkVault membaca notifikasi WhatsApp. Link yang masuk langsung tercatat.") { vm.openSheet(Sheet.Onboard) }
-        WayRow("3", "chat", "Impor chat lama", "Ekspor chat grup dari WhatsApp, lalu impor di sini. Semua link lama ikut masuk.") { vm.addTab = "folder"; vm.sheet = Sheet.Add }
+        WayRow("3", "chat", "Impor chat lama", "Ekspor chat grup dari WhatsApp, lalu impor di sini. Semua link lama ikut masuk.") { vm.addTab = "chat"; vm.sheet = Sheet.Add }
         Btn("Atur dalam 3 langkah", { vm.openSheet(Sheet.Onboard) }, Modifier.fillMaxWidth(), BtnKind.Pri, icon = "sparkle")
     }
 }
@@ -163,20 +132,30 @@ fun GuidePage(vm: MainViewModel) {
     GuideBlock("folder", "Ambil file dari folder WhatsApp", listOf(
         "Tambahkan folder WhatsApp Documents di Folder pantauan.",
         "File PDF, Word, Excel, dan lainnya yang kamu terima otomatis masuk ke daftar.",
-        "Tombol Amankan membuat salinan sendiri supaya file tidak ikut hilang saat chat dihapus.",
+        "Tombol Amankan menyimpan salinan sendiri supaya file tidak ikut hilang saat chat dihapus.",
     ), "Atur folder pantauan") { vm.sheet = Sheet.Control("watch") }
     GuideBlock("chat", "Impor link dari chat lama", listOf(
         "Di WhatsApp, buka grup, ketuk nama grup, pilih Ekspor chat, tanpa media.",
-        "Pilih WorkVault sebagai tujuan, atau buka Simpan lalu tab Folder.",
+        "Pilih WorkVault sebagai tujuan, atau ketuk Simpan lalu Impor link dari chat lama.",
         "Semua link lama di grup itu masuk sekaligus.",
-    ), "Buka Impor") { vm.addTab = "folder"; vm.sheet = Sheet.Add }
+    ), "Buka Impor") { vm.addTab = "chat"; vm.sheet = Sheet.Add }
     GuideBlock("search", "Mencari lagi", listOf(
-        "Ketuk Cari, ketik kata apa saja: nama file, isi PDF, nama pengirim, atau nama grup.",
-        "Pakai filter Tanggal, Pengirim, Jenis, dan Folder untuk mempersempit.",
-        "Geser kiri atau kanan di Beranda untuk berpindah folder.",
+        "Ketuk kotak Cari di atas Beranda, lalu ketik kata apa saja: nama file, isi PDF, nama pengirim, atau nama grup.",
+        "Pilih Semua, File, atau Link. Ketuk Saring untuk memilih tanggal, pengirim, jenis file, atau folder.",
+        "Ketuk Folder di bawah untuk melihat isi satu folder saja.",
+    ))
+    GuideBlock("open", "Membuka, mengirim, dan merapikan", listOf(
+        "Di setiap kartu ada tombol Buka dan Kirim.",
+        "Ketuk titik tiga di kanan kartu untuk catatan, ubah nama, pindah folder, sematkan, atau hapus.",
+        "Ketuk kartunya untuk melihat semua keterangan, pengingat, dan harga.",
+    ))
+    GuideBlock("select", "Memilih banyak sekaligus", listOf(
+        "Tekan lama satu kartu sampai muncul tanda centang.",
+        "Ketuk kartu lain untuk ikut memilih.",
+        "Di bawah muncul Kirim, Pindah, Hapus, dan Lainnya (tag, ekspor, bandingkan harga).",
     ))
     GuideBlock("pc", "Buka dari laptop", listOf(
-        "Ketuk Koneksi PC, lalu Nyalakan. HP dan laptop harus di Wi-Fi yang sama.",
+        "Ketuk Ke PC di bawah, lalu Nyalakan. HP dan laptop harus di Wi-Fi yang sama.",
         "Ketik alamat yang tampil di browser laptop, masukkan PIN 6 angka.",
         "Dari laptop kamu bisa cari, unduh, unggah, dan rapikan arsip.",
     ), "Buka Koneksi PC") { vm.sheet = Sheet.Pc }
@@ -185,7 +164,7 @@ fun GuidePage(vm: MainViewModel) {
         "Simpan file cadangan di Google Drive atau laptop.",
         "Barang yang dihapus masuk Sampah dulu selama 30 hari.",
     ), "Buka Cadangan") { vm.sheet = Sheet.Control("backup") }
-    T("Butuh bantuan lain? Ketuk logo W di kiri atas untuk melihat kesehatan penangkapan.", 12.5, color = w.di, lineHeight = 18)
+    T("Butuh bantuan lain? Ketuk logo W di kiri atas untuk memeriksa izin dan penangkapan otomatis.", 12.5, color = w.di, lineHeight = 18)
 }
 
 @Composable

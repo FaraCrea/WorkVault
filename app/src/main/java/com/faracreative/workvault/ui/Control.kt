@@ -77,53 +77,68 @@ private fun MainPage(vm: MainViewModel) {
     val trees by vm.settings.trees.collectAsStateWithLifecycle()
     val n = vm.health.issues
     fun go(p: String) { vm.sheet = Sheet.Control(p) }
-    SectionLabel("Mulai di sini")
-    ListRow("book", "Panduan pemakaian", "Cara menyimpan dari WhatsApp, mencari, dan membuka dari laptop", { go("guide") })
-    ListRow("sparkle", "Panduan awal", "Atur izin dalam 3 langkah", { vm.openSheet(Sheet.Onboard) })
-    ListRow("shield", "Kesehatan penangkapan", "Izin, folder WhatsApp, dan hemat baterai", { go("health") }) { Badge(if (n > 0) "$n perlu dicek" else "Aman", if (n > 0) w.wa else w.ok) }
-    SectionLabel("Menangkap otomatis")
-    val clipOn by vm.settings.clipDetect.collectAsStateWithLifecycle()
-    ListRow("copy", "Deteksi link di clipboard", "Saat WorkVault dibuka dan ada link tersalin yang belum tersimpan, muncul tawaran Simpan. Tips: tambahkan ubin “Simpan link” di panel cepat HP untuk menyimpan tanpa membuka aplikasi.", { vm.settings.setClipDetect(!clipOn) }) { Switch(clipOn) }
-    val pairOn by vm.settings.pairShots.collectAsStateWithLifecycle()
-    val watchOn by vm.settings.watchShots.collectAsStateWithLifecycle()
-    ListRow("image", "Tangkapan layar", (if (pairOn) "Dipasangkan dengan link" else "Pasangan mati") + " \u00B7 " + (if (watchOn) "semua dicatat" else "tidak dicatat"), { go("shots") })
-    val autoTag by vm.settings.autoTag.collectAsStateWithLifecycle()
-    ListRow("star", "Tag otomatis menurut situs", "Link Instagram, TikTok, YouTube, Shopee, Maps, INAPROC, dan lainnya langsung diberi tag situsnya", { vm.settings.setAutoTag(!autoTag); if (!autoTag) vm.applySiteTags() }) { Switch(autoTag) }
-    ListRow("list", "Aturan link", "Link dan file dari siapa atau grup mana yang ditangkap, plus kata kunci", { go("rules") })
-    ListRow("folder", "Folder pantauan", if (trees.isEmpty()) "Belum ada. Tambahkan WhatsApp Documents" else "${trees.size} folder dipantau", { go("watch") })
-    ListRow("folder", "Aturan folder otomatis", "Chat/pengirim tertentu langsung ke folder tertentu", { go("frules") })
-    SectionLabel("Folder")
-    ListRow("folder", "Folder proyek", "Tambah atau hapus folder", { go("folders") })
-    SectionLabel("Tampilan")
-    ListRow("sparkle", "Tampilan & tema", "Tema aktif: " + (if (theme == "auto") "Otomatis (ikut HP)" else WvThemes.firstOrNull { it.id == theme }?.name ?: "Zamrud Emas"), { go("theme") }) {
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { WvThemes.forEach { t -> Box(Modifier.size(12.dp).clip(CircleShape).background(t.pr).border(1.dp, w.bd2, CircleShape)) } }
-    }
-    ListRow("text", "Ukuran huruf", fontLabel(font), { go("font") })
     val showStatus by vm.settings.showStatus.collectAsStateWithLifecycle()
     val swipeMode by vm.settings.swipeMode.collectAsStateWithLifecycle()
-    ListRow("move", "Geser kiri / kanan", when (swipeMode) { "type" -> "Ganti Semua / Link / File"; "off" -> "Mati"; else -> "Ganti folder" }, { go("swipe") })
-    ListRow("circle", "Status tindak lanjut", "Tampilkan Baru / Diproses / Selesai di setiap arsip", { vm.settings.setShowStatus(!showStatus) }) { Switch(showStatus) }
+    val showSender by vm.settings.showSender.collectAsStateWithLifecycle()
+    val clipOn by vm.settings.clipDetect.collectAsStateWithLifecycle()
+    val pairOn by vm.settings.pairShots.collectAsStateWithLifecycle()
+    val watchOn by vm.settings.watchShots.collectAsStateWithLifecycle()
+    val autoTag by vm.settings.autoTag.collectAsStateWithLifecycle()
     val ph by vm.settings.priceHours.collectAsStateWithLifecycle()
     val lastB by vm.settings.lastBackup.collectAsStateWithLifecycle()
     val shared by vm.settings.sharedStorage.collectAsStateWithLifecycle()
     val ppn by vm.settings.ppnPct.collectAsStateWithLifecycle()
-    SectionLabel("Harga INAPROC")
-    ListRow("bolt", "PPN harga INAPROC", fmtPct(ppn) + "% · dipakai menghitung harga dasar", { go("ppn") })
-    ListRow("refresh", "Pembaruan harga", if (ph == 0) "Otomatis mati · cek manual" else "Otomatis tiap " + priceLabel(ph), { go("prices") })
-    SectionLabel("Penyimpanan & keamanan")
-    ListRow("folder", "Penyimpanan berkas", if (shared && com.faracreative.workvault.capture.AutoFolders.hasAccess(androidx.compose.ui.platform.LocalContext.current)) "Folder WorkVault (terlihat di File Manager)" else "Penyimpanan pribadi aplikasi", { go("storage") })
-    ListRow("cloud", "Cadangan & sinkron", if (lastB > 0) "Terakhir: " + Fmt.dateTime(lastB) else "Belum pernah dicadangkan", { go("backup") })
     val lockOn by vm.settings.lockOn.collectAsStateWithLifecycle()
-    ListRow("lock", "Kunci aplikasi", if (lockOn) "Aktif · pakai kunci layar HP" else "Mati", { go("lock") })
-    ListRow("list", "Statistik & penyimpanan", "Jumlah arsip, ukuran per folder, file terbesar", { go("stats") })
-    ListRow("trash", "Sampah", if (vm.settings.trashEnabled.collectAsStateWithLifecycle().value) "Dihapus permanen setelah 30 hari" else "Mati \u00B7 hapus langsung permanen", { go("trash") }) { Badge(trash.size.toString(), w.mu) }
-    SectionLabel("Aplikasi")
-    ListRow("battery", "Hemat baterai", "Cara WorkVault menjaga baterai tetap awet", { go("battery") })
+    val trashOn by vm.settings.trashEnabled.collectAsStateWithLifecycle()
     val upd by com.faracreative.workvault.update.Updater.state.collectAsStateWithLifecycle()
+    var adv by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    // Bagian atas: hanya yang biasa dicari orang awam. Sisanya ada di "Pengaturan lanjutan".
+    SectionLabel("Mulai di sini")
+    ListRow("book", "Panduan pemakaian", "Cara menyimpan dari WhatsApp, mencari, dan membuka dari laptop", { go("guide") })
+    ListRow("shield", "Cek apakah WorkVault bekerja", "Izin, folder WhatsApp, dan hemat baterai", { go("health") }) { Badge(if (n > 0) "$n perlu dicek" else "Aman", if (n > 0) w.wa else w.ok) }
+    ListRow("sparkle", "Atur izin dari awal", "Panduan 3 langkah seperti saat pertama dipasang", { vm.openSheet(Sheet.Onboard) })
+    SectionLabel("Tampilan")
+    ListRow("sparkle", "Tema warna", "Tema aktif: " + (if (theme == "auto") "Otomatis (ikut HP)" else WvThemes.firstOrNull { it.id == theme }?.name ?: "Zamrud Emas"), { go("theme") }) {
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { WvThemes.forEach { t -> Box(Modifier.size(12.dp).clip(CircleShape).background(t.pr).border(1.dp, w.bd2, CircleShape)) } }
+    }
+    ListRow("text", "Ukuran huruf", fontLabel(font), { go("font") })
+    ListRow("eye", "Tampilkan nama pengirim", if (showSender) "Nama pengirim terlihat di setiap arsip" else "Disembunyikan, cocok saat layar dilihat orang lain", { vm.settings.setShowSender(!showSender) }) { Switch(showSender) }
+    SectionLabel("Simpan dan lindungi")
+    ListRow("folder", "Folder proyek", "Tambah, ganti nama, atau hapus folder", { go("folders") })
+    ListRow("cloud", "Cadangan & sinkron", if (lastB > 0) "Terakhir: " + Fmt.dateTime(lastB) else "Belum pernah dicadangkan", { go("backup") })
+    ListRow("lock", "Kunci aplikasi", if (lockOn) "Aktif · pakai kunci layar HP" else "Mati", { go("lock") })
+    ListRow("trash", "Sampah", if (trashOn) "Dihapus permanen setelah 30 hari" else "Mati \u00B7 hapus langsung permanen", { go("trash") }) { Badge(trash.size.toString(), w.mu) }
     ListRow("download", "Pembaruan aplikasi", if (upd is com.faracreative.workvault.update.UpdateState.Available) "Versi baru tersedia" else "Versi ${BuildConfig.VERSION_NAME} \u00B7 cek otomatis dari GitHub", { go("update") }) {
         if (upd is com.faracreative.workvault.update.UpdateState.Available) Badge("Baru", w.pr) else Ic("chev", w.di, 18.dp)
     }
-    ListRow("shield", "Tentang WorkVault", "Versi ${BuildConfig.VERSION_NAME} \u00B7 dibuat oleh Fara Creative", { go("about") })
+    Spacer(Modifier.height(10.dp))
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.soft).clickable { adv = !adv }.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            T(if (adv) "Sembunyikan pengaturan lanjutan" else "Pengaturan lanjutan", 14.5, Bold)
+            if (!adv) T("Penangkapan otomatis, aturan link, harga INAPROC, penyimpanan, statistik", 12, color = w.mu)
+        }
+        Ic(if (adv) "x" else "chev", w.di, 18.dp)
+    }
+    if (adv) {
+        SectionLabel("Menangkap otomatis")
+        ListRow("copy", "Deteksi link di clipboard", "Saat WorkVault dibuka dan ada link tersalin yang belum tersimpan, muncul tawaran Simpan. Tips: tambahkan ubin “Simpan link” di panel cepat HP untuk menyimpan tanpa membuka aplikasi.", { vm.settings.setClipDetect(!clipOn) }) { Switch(clipOn) }
+        ListRow("image", "Tangkapan layar", (if (pairOn) "Dipasangkan dengan link" else "Pasangan mati") + " \u00B7 " + (if (watchOn) "semua dicatat" else "tidak dicatat"), { go("shots") })
+        ListRow("star", "Tag otomatis menurut situs", "Link Instagram, TikTok, YouTube, Shopee, Maps, INAPROC, dan lainnya langsung diberi tag situsnya", { vm.settings.setAutoTag(!autoTag); if (!autoTag) vm.applySiteTags() }) { Switch(autoTag) }
+        ListRow("list", "Aturan link", "Link dan file dari siapa atau grup mana yang ditangkap, plus kata kunci", { go("rules") })
+        ListRow("folder", "Folder pantauan", if (trees.isEmpty()) "Belum ada. Tambahkan WhatsApp Documents" else "${trees.size} folder dipantau", { go("watch") })
+        ListRow("folder", "Aturan folder otomatis", "Chat/pengirim tertentu langsung ke folder tertentu", { go("frules") })
+        SectionLabel("Daftar arsip")
+        ListRow("move", "Geser kiri / kanan", when (swipeMode) { "type" -> "Ganti Semua / Link / File"; "off" -> "Mati"; else -> "Ganti folder" }, { go("swipe") })
+        ListRow("circle", "Status tindak lanjut", "Tampilkan Baru / Diproses / Selesai di setiap arsip", { vm.settings.setShowStatus(!showStatus) }) { Switch(showStatus) }
+        SectionLabel("Harga INAPROC")
+        ListRow("bolt", "PPN harga INAPROC", fmtPct(ppn) + "% · dipakai menghitung harga dasar", { go("ppn") })
+        ListRow("refresh", "Pembaruan harga", if (ph == 0) "Otomatis mati · cek manual" else "Otomatis tiap " + priceLabel(ph), { go("prices") })
+        SectionLabel("Penyimpanan")
+        ListRow("folder", "Penyimpanan berkas", if (shared && com.faracreative.workvault.capture.AutoFolders.hasAccess(androidx.compose.ui.platform.LocalContext.current)) "Folder WorkVault (terlihat di File Manager)" else "Penyimpanan pribadi aplikasi", { go("storage") })
+        ListRow("list", "Statistik & penyimpanan", "Jumlah arsip, ukuran per folder, file terbesar", { go("stats") })
+        ListRow("battery", "Hemat baterai", "Cara WorkVault menjaga baterai tetap awet", { go("battery") })
+        ListRow("shield", "Tentang WorkVault", "Versi ${BuildConfig.VERSION_NAME} \u00B7 dibuat oleh Fara Creative", { go("about") })
+    }
     T("WorkVault ${BuildConfig.VERSION_NAME}", 12, color = w.di, modifier = Modifier.padding(top = 8.dp))
 }
 

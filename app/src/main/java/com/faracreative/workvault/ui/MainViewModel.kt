@@ -46,6 +46,8 @@ sealed interface Sheet {
     data class Compare(val ids: List<Long>) : Sheet
     data class Export(val ids: List<Long>, val title: String) : Sheet
     object Onboard : Sheet
+    object Filter : Sheet
+    object Folders : Sheet
 }
 
 sealed interface Dlg {
@@ -86,7 +88,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     // ---- state tampilan
     var query by mutableStateOf("")
     var searchOpen by mutableStateOf(false)
-    var typeFilter by mutableStateOf("link")   // bawaan: tab Link
+    var typeFilter by mutableStateOf("all")   // bawaan 1.15: Semua (dulu Link; pengguna baru bingung file-nya tidak tampil)
     var folderFilter by mutableStateOf("all")
     /** Filter tanggal: all | today | 7d | 30d | month | year | custom (rentang dateFrom..dateTo, ms). */
     var dateFilter by mutableStateOf("all")
@@ -99,7 +101,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var stateFilter by mutableStateOf("all")
     /** Filter jenis file berdasarkan ekstensi: all | pdf | excel | word | ppt | gambar | zip | teks | lain */
     var extFilter by mutableStateOf("all")
-    fun clearFilters() { typeFilter = "link"; folderFilter = "all"; dateFilter = "all"; senderFilter = "all"; tagFilter = "all"; extFilter = "all"; stateFilter = "all" }
+    fun clearFilters() { typeFilter = "all"; folderFilter = "all"; dateFilter = "all"; senderFilter = "all"; tagFilter = "all"; extFilter = "all"; stateFilter = "all" }
     fun dateRange(): LongRange? {
         val c = java.util.Calendar.getInstance()
         fun sod(): Long { c.set(java.util.Calendar.HOUR_OF_DAY, 0); c.set(java.util.Calendar.MINUTE, 0); c.set(java.util.Calendar.SECOND, 0); c.set(java.util.Calendar.MILLISECOND, 0); return c.timeInMillis }
@@ -113,7 +115,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             else -> null
         }
     }
-    val filtersActive get() = typeFilter != "link" || folderFilter != "all" || dateFilter != "all" || senderFilter != "all" || tagFilter != "all" || extFilter != "all" || stateFilter != "all"
+    val filtersActive get() = typeFilter != "all" || folderFilter != "all" || dateFilter != "all" || senderFilter != "all" || tagFilter != "all" || extFilter != "all" || stateFilter != "all"
     var selection by mutableStateOf<Set<Long>>(emptySet())
     // Lembar bertingkat: membuka lembar dari lembar lain mengingat induknya, sehingga Kembali kembali ke induk (bukan ke Beranda).
     private var _sheet by mutableStateOf<Sheet?>(null)
@@ -123,7 +125,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         set(v) { if (v == null) sheetParent = null; _sheet = v }
     fun openSheet(s: Sheet) { sheetParent = _sheet; _sheet = s }
     fun sheetBack() { val p = sheetParent; sheetParent = null; _sheet = p }
-    var addTab by mutableStateOf("link")
+    var addTab by mutableStateOf("menu")
     var linkTip by mutableStateOf(!Repo.settings.linkTipDismissed)
     var priceBusy by mutableStateOf<Pair<Int, Int>?>(null)   // selesai / total
     var backupBusy by mutableStateOf(false)

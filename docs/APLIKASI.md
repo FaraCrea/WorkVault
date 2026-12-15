@@ -164,8 +164,11 @@ Versi `armeabi-v7a` (HP lama) ada di `app/build/outputs/apk/release/`.
 ## 1.15.0: tampilan premium dan perbaikan
 
 - Tema bawaan baru **Zamrud Emas** (terang) dan **Obsidian** (gelap); mode Otomatis memakai keduanya. Tema lama tetap tersedia.
-- Beranda: kartu **Brankas kamu** (jumlah link, file, yang aman, bilah kemajuan, tombol Amankan semua). Hanya tampil di halaman pertama tanpa filter tanggal/pengirim/tag/jenis/status.
-- Brankas kosong: sambutan dengan 3 cara menyimpan (Bagikan, tangkap notifikasi, impor chat).
-- Navigasi bawah: Beranda, Cari, **Simpan** (tengah), **Panduan**, Ke PC. Panduan = `Sheet.Control("guide")` (`ui/Premium.kt`).
-- Pengaturan dikelompokkan per bagian; tidak ada baris yang dihapus.
+- Beranda (`ui/Home.kt`, `ui/Simple.kt`): `SearchEntry` (kotak Cari selalu tampil), `QuickChips` (Semua/File/Link + Saring), `ActiveFilters` (chip saringan aktif yang bisa dihapus). Filter tanggal, folder, pengirim, jenis, keamanan, dan khusus ada di `Sheet.Filter` (`FilterSheet`). `typeFilter` bawaan `all`.
+- Strip-strip pemberitahuan (kesehatan, tips impor, pembaruan, file hilang, harga) digabung di `AttentionCard`. `VaultHero` ringkas, hanya tampil bila ada file belum diamankan.
+- Kartu arsip: ikon jenis, judul 2 baris, 2 baris info, tombol berlabel Buka/Kirim/Amankan + menu ⋯ (`CardMenu`). Label status: Belum diamankan / Sudah aman / File hilang dari HP.
+- Navigasi bawah: Beranda, **Folder** (`Sheet.Folders`), **Simpan** (tengah), **Panduan**, Ke PC. Simpan (`AddSheet`) dibuka sebagai daftar pilihan (`addTab` bawaan `menu`).
+- Bilah pilih banyak: Kirim, Pindah, Hapus, Lainnya (tag, salin ke folder, ekspor, bandingkan harga, kirim ke PC, status).
+- Detail: tag, status, asal pesan, teks yang bisa dicari, dan kode unik file dilipat di "Pilihan lain".
+- Pengaturan: bagian umum di atas, sisanya di "Pengaturan lanjutan"; tombol mata pindah ke baris "Tampilkan nama pengirim". `swipeMode` bawaan `off`. Tidak ada baris yang dihapus.
 - Perbaikan: item di Sampah yang masuk lagi dipulihkan (`Repo.addLink/addFile/addFileRef`); pengirim semu (Folder, Screenshot, Clipboard, PC) tidak lagi memakai "folder terakhir pengirim"; cadangan menyimpan `origPath`/`ref` dan pemulihan mendaftarkan ulang file WA sebagai rujukan; token "Ingat PC ini" berformat `acak.kedaluwarsa`, kotak centang mati secara bawaan.

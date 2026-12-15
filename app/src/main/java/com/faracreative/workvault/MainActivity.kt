@@ -166,6 +166,8 @@ fun Root(vm: MainViewModel) {
                                 is Sheet.Compare -> CompareSheet(vm, sheet.ids)
                                 is Sheet.Export -> ExportSheet(vm, sheet.ids, sheet.title)
                                 Sheet.Onboard -> OnboardSheet(vm)
+                                Sheet.Filter -> FilterSheet(vm)
+                                Sheet.Folders -> FoldersSheet(vm)
                             }
                         }
                     }
@@ -212,5 +214,5 @@ private fun LockScreen(activity: MainActivity) {
 }
 
 private fun sheetKey(s: Sheet): String = when (s) {
-    is Sheet.Detail -> "d${s.id}"; Sheet.Add -> "add"; Sheet.Pc -> "pc"; is Sheet.Control -> "c${s.page}"; is Sheet.Compare -> "cmp"; is Sheet.Export -> "exp"; Sheet.Onboard -> "onb"
+    is Sheet.Detail -> "d${s.id}"; Sheet.Add -> "add"; Sheet.Pc -> "pc"; is Sheet.Control -> "c${s.page}"; is Sheet.Compare -> "cmp"; is Sheet.Export -> "exp"; Sheet.Onboard -> "onb"; Sheet.Filter -> "flt"; Sheet.Folders -> "fld"
 }
