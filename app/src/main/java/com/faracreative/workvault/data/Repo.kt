@@ -188,10 +188,14 @@ object Repo {
         return n
     }
 
+    private val PSEUDO_SOURCES = setOf("Folder", "Screenshot", "Clipboard", "PC", "Transfer Wi-Fi")
+
     private suspend fun suggestFolder(who: Who?, sub: String): String {
         val folders = dao.folders().map { it.name }
         who?.let { w -> settings.folderRules.value[ruleKey(w.name, w.chat)]?.takeIf { it in folders }?.let { return it } }
-        who?.let { w -> dao.lastFolderForSender(w.name, w.chat)?.takeIf { it in folders }?.let { return it } }
+        // "Ikut folder terakhir pengirim" hanya untuk orang/grup sungguhan. Pengirim semu (folder pantauan, tangkapan layar,
+        // clipboard, PC) dulu membuat semua file baru dari folder WhatsApp ikut ke folder proyek terakhir lalu otomatis disalin.
+        who?.takeIf { it.source !in PSEUDO_SOURCES }?.let { w -> dao.lastFolderForSender(w.name, w.chat)?.takeIf { it in folders }?.let { return it } }
         if (sub == "maps") folders.firstOrNull { it.contains("Lokasi", true) }?.let { return it }
         if (sub == "inaproc") folders.firstOrNull { it.contains("Katalog", true) }?.let { return it }
         return settings.lastFolder.takeIf { it in folders } ?: folders.firstOrNull() ?: "Umum"
@@ -244,7 +248,9 @@ object Repo {
         val u = Urls.trim(url.trim())
         if (!u.startsWith("http", true)) return null
         val norm = Urls.normalize(u)
-        dao.findByNormUrl(norm)?.let { ex ->
+        dao.findByNormUrl(norm)?.let { ex0 ->
+            // Link yang ada di Sampah lalu dibagikan/diterima lagi: kembalikan, jangan ditautkan diam-diam ke item yang tak terlihat.
+            val ex = if (ex0.deletedAt != null) { restore(listOf(ex0.id)); dao.byId(ex0.id) ?: ex0 } else ex0
             attachSender(ex.id, who, at); if (who != null && ex.clean) dao.update(ex.copy(clean = false))
             reindex(ex.id); return ex.id
         }
@@ -273,8 +279,10 @@ object Repo {
         } }
         if (size == 0L) { tmp.delete(); return null }
         val sha = md.digest().joinToString("") { "%02x".format(it) }
-        dao.findBySha(sha)?.let { ex ->
-            tmp.delete(); attachSender(ex.id, who, at)
+        dao.findBySha(sha)?.let { ex0 ->
+            tmp.delete()
+            val ex = if (ex0.deletedAt != null) { restore(listOf(ex0.id)); dao.byId(ex0.id) ?: ex0 } else ex0
+            attachSender(ex.id, who, at)
             if (who != null && ex.clean) dao.update(ex.copy(clean = false))
             reindex(ex.id); return ex.id
         }
@@ -540,7 +548,10 @@ object Repo {
         val md = MessageDigest.getInstance("SHA-256")
         src.inputStream().use { ins -> val buf = ByteArray(64 * 1024); while (true) { val n = ins.read(buf); if (n <= 0) break; md.update(buf, 0, n) } }
         val sha = md.digest().joinToString("") { "%02x".format(it) }
-        dao.findBySha(sha)?.let { ex ->
+        dao.findBySha(sha)?.let { ex0 ->
+            // file yang sama masuk lagi SETELAH dihapus (kiriman baru): kembalikan dari Sampah
+            val del = ex0.deletedAt
+            val ex = if (del != null && src.lastModified() > del) { restore(listOf(ex0.id)); dao.byId(ex0.id) ?: ex0 } else ex0
             attachSender(ex.id, who, at)
             if (who != null && ex.clean) dao.update(ex.copy(clean = false))
             if (ex.origPath == null && ex.filePath == null) dao.update(ex.copy(origPath = src.absolutePath))

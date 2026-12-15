@@ -12,8 +12,8 @@ android {
         applicationId = "com.faracreative.workvault"
         minSdk = 26
         targetSdk = 34
-        versionCode = 34
-        versionName = "1.14.2"
+        versionCode = 35
+        versionName = "1.15.0"
     }
 
     buildTypes {

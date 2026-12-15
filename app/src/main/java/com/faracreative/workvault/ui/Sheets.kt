@@ -259,7 +259,7 @@ fun AddSheet(vm: MainViewModel) {
     val pickTree = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { u -> if (u != null) vm.addTree(u) }
     val waHint = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Android/media/com.whatsapp/WhatsApp/Media/WhatsApp Documents")
 
-    SheetFrame("Pindai & Tambah", { vm.sheet = null }) {
+    SheetFrame("Simpan ke brankas", { vm.sheet = null }) {
         Note("Cara tercepat: di WhatsApp tekan lama pesan, pilih Bagikan, lalu pilih WorkVault. Link dan file langsung tersimpan.")
         Seg(listOf("link" to "Link / File", "ocr" to "Kamera / OCR", "folder" to "Folder / WA Lama"), tab, { tab = it })
         when (tab) {

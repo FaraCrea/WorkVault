@@ -30,6 +30,10 @@ data class WvColors(
     val soft get() = if (dark) Color.White.copy(alpha = .05f) else tx.copy(alpha = .055f)
     val soft2 get() = if (dark) Color.White.copy(alpha = .09f) else tx.copy(alpha = .09f)
     val grad get() = Brush.linearGradient(listOf(gradA, gradB))
+    /** Kilau lembut untuk kartu utama (hero): dari warna aksen ke aksen kedua, sangat tipis. */
+    val sheen get() = Brush.linearGradient(listOf(pr.copy(alpha = if (dark) .20f else .10f), pu.copy(alpha = if (dark) .10f else .07f)))
+    /** Aksen emas/kedua untuk sentuhan premium (garis tipis, ikon kecil). */
+    val gold get() = pu
     val shadow get() = !dark
 }
 
@@ -60,6 +64,14 @@ private fun dark(
     c(baru), c(wa), c(ok), c(types[0]), c(types[1]), c(types[2]), c(types[3]), c(types[4]), c(types[5]), folders.map { c(it) })
 
 val WvThemes: List<WvColors> = listOf(
+    // Premium (bawaan sejak 1.15): gading hangat + zamrud tua + aksen emas sampanye. Tenang, berkelas, kontras teks >= 7:1.
+    light("zamrud", "Zamrud Emas", "Premium terang: gading, zamrud, emas", 0xF5F2EA, 0xFFFFFF, 0xEEE8DA, 0xFBF9F4, 0xE7E0CF, 0xD4C9AE, 0x13221B, 0x4F5E56, 0x8A928C, 0x0E5A43, 0x9A7A2C, 0x13794F, 0x0E5A43, 0x22906B, 0x73101A14),
+    // Premium gelap: hitam obsidian berlapis, teks gading, aksen emas sampanye.
+    dark("obsidian", "Obsidian", "Premium gelap: hitam, gading, emas",
+        0x0E0F12, 0x15171B, 0x1B1E23, 0x24282E, 0x0B0C0E, 0x2A2E35, 0x3B4049, 0xECE8E1, 0xA9A398, 0x787268,
+        0xD9B46A, 0x9CC9B4, 0x7FD1A8, 0xE9B44C, 0xF08A7E, 0x1A1406, 0xF2D58E, 0xCC000000, 0xE7C67D, 0xB8893A,
+        0x8DB7E8, listOf(0x8DB7E8, 0x7FD1A8, 0xC3B1F0, 0xF0A3BC, 0xB9D98F, 0xF0B27A),
+        listOf(0xD9B46A, 0x8DB7E8, 0x7FD1A8, 0xC3B1F0, 0xF0A3BC, 0xF0B27A, 0x78CFCB)),
     // Terang: latar bernuansa lembut, kartu putih bersih, aksen lebih hidup (gradasi cerah) tetapi teks tetap kontras (>= 4,5:1).
     light("segar", "Segar", "Terang, hijau zamrud", 0xEBF6EF, 0xFFFFFF, 0xDDF0E4, 0xF3FAF5, 0xD3E8DA, 0xB4D6C0, 0x0F2A1D, 0x426552, 0x7C9A89, 0x0B8A4E, 0x0E8F8A, 0x0B8A4E, 0x16B36B, 0x0AA3A3, 0x730C2818),
     light("langit", "Langit", "Terang, biru cerah", 0xEEF4FF, 0xFFFFFF, 0xE1ECFD, 0xF5F8FF, 0xD6E3F8, 0xB7CBEE, 0x0E2038, 0x445D80, 0x7B91B0, 0x1D5FD8, 0x5B4FD6, 0x0B7A55, 0x3B82F6, 0x6366F1, 0x730A1E32),
@@ -89,7 +101,7 @@ val WvThemes: List<WvColors> = listOf(
 private val OLD_IDS = mapOf("malam" to "arang", "hutan" to "arang", "senja" to "mocha")
 
 fun resolveTheme(id: String, systemDark: Boolean): WvColors {
-    val target = when (val k = OLD_IDS[id] ?: id) { "auto" -> if (systemDark) "arang" else "segar"; else -> k }
+    val target = when (val k = OLD_IDS[id] ?: id) { "auto" -> if (systemDark) "obsidian" else "zamrud"; else -> k }
     return WvThemes.firstOrNull { it.id == target } ?: WvThemes[0]
 }
 

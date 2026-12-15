@@ -47,7 +47,7 @@ object BackupManager {
                 .put("brand", it.brand).put("tkdn", it.tkdn).put("vendor", it.vendor).put("dpp", it.dpp).put("rate", it.rate).put("priceSrc", it.priceSrc)
                 .put("prevTotal", it.prevTotal).put("priceChanged", it.priceChanged).put("lastChecked", it.lastChecked)
                 .put("address", it.address).put("rating", it.rating).put("hours", it.hours).put("lat", it.lat).put("lng", it.lng).put("enriched", it.enriched)
-                .put("tags", it.tags).put("note", it.note).put("priceTarget", it.priceTarget).put("body", Repo.dao.bodyFor(it.id) ?: "")
+                .put("origPath", it.origPath).put("ref", it.filePath == null).put("tags", it.tags).put("note", it.note).put("priceTarget", it.priceTarget).put("body", Repo.dao.bodyFor(it.id) ?: "")
             o.put("senders", JSONArray().also { a -> Repo.dao.sendersFor(it.id).forEach { s -> a.put(JSONObject().put("name", s.name).put("source", s.source).put("chat", s.chat).put("at", s.at)) } })
             o.put("prices", JSONArray().also { a -> Repo.dao.pricesFor(it.id).forEach { p -> a.put(JSONObject().put("at", p.at).put("total", p.total)) } })
             if (includeFiles && it.kind == "file") Repo.fileOf(it)?.let { f -> val zn = "files/${i}_${f.name.safeName()}"; files += zn to f; o.put("file", zn) }
@@ -95,10 +95,15 @@ object BackupManager {
                     id = Repo.addLink(url, null, clean = true, folder = folder, at = at, enqueue = false)
                 } else {
                     val zn = j.optStr("file"); val tmp = zn?.let { extracted[it] }
-                    if (tmp == null) { missing++; continue }
+                    // File yang dulu hanya dibaca dari folder WhatsApp (belum disalin) dan aslinya masih ada di HP:
+                    // daftarkan ulang sebagai rujukan, jangan disalin. Mencegah file ganda "nama (2).pdf" setelah pasang ulang.
+                    val orig = j.optStr("origPath")?.let { File(it) }?.takeIf { it.isFile }
+                    val asRef = orig != null && (tmp == null || j.optBoolean("ref", false))
+                    if (tmp == null && !asRef) { missing++; continue }
                     val sha = j.optStr("sha256")
                     existed = sha != null && Repo.dao.findBySha(sha) != null
-                    id = tmp.inputStream().use { Repo.addFile(it, j.getString("title"), j.optStr("mime"), null, clean = true, folder = folder, at = at, enqueue = false) }
+                    id = if (asRef) Repo.addFileRef(orig!!, null, at = at, enqueue = false, folder = folder)
+                        else tmp!!.inputStream().use { Repo.addFile(it, j.getString("title"), j.optStr("mime"), null, clean = true, folder = folder, at = at, enqueue = false) }
                 }
                 if (id == null) continue
                 // pengirim digabung (tanpa duplikat)

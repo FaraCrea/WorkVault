@@ -107,6 +107,9 @@ class PcServer(private val port: Int, private val pin: String, private val onAct
         val cs = r.headers["cookie"]?.split(';')?.map { it.trim() } ?: return false
         if (cs.any { it == "wv=$token" }) return true
         val trust = Repo.settings.pcTrust
+        // token "acak.kedaluwarsa": berlaku 30 hari di sisi HP juga, bukan hanya di cookie browser
+        val exp = trust.substringAfter('.', "").toLongOrNull() ?: return false
+        if (System.currentTimeMillis() > exp) return false
         return trust.length >= 32 && cs.any { it.startsWith("wvt=") && MessageDigest.isEqual(it.substring(4).toByteArray(), trust.toByteArray()) }
     }
 
@@ -233,7 +236,8 @@ class PcServer(private val port: Int, private val pin: String, private val onAct
                     var extra = "Location: /\r\nSet-Cookie: wv=$token; Path=/; HttpOnly; SameSite=Strict\r\n"
                     if (body.contains("keep=1")) {
                         var t = Repo.settings.pcTrust
-                        if (t.length < 32) { t = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }; Repo.settings.pcTrust = t }
+                        val exp = t.substringAfter('.', "").toLongOrNull() ?: 0L
+                        if (t.length < 32 || now > exp) { t = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) } + "." + (now + 2_592_000_000L); Repo.settings.pcTrust = t }
                         extra += "Set-Cookie: wvt=$t; Path=/; Max-Age=2592000; HttpOnly; SameSite=Strict\r\n"
                     }
                     respond(out, 303, "text/plain", ByteArray(0), extra)
@@ -338,5 +342,5 @@ input{width:100%;box-sizing:border-box;font-size:28px;letter-spacing:8px;text-al
 button{width:100%;padding:13px;border:0;border-radius:12px;background:#15803d;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
 .e{color:#b91c1c;font-size:14px;margin-top:10px}p{color:#47604f;font-size:14px;margin:6px 0}</style></head><body><form class="c" method="post" action="/login">
 <div class="l">W</div><h2 style="margin:0">WorkVault</h2><p>Masukkan kode 6 digit yang tampil di layar HP.</p>
-<input name="pin" inputmode="numeric" maxlength="7" autocomplete="off" autofocus placeholder="••••••"><label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:#47604f;margin-bottom:12px"><input type="checkbox" name="keep" value="1" checked style="width:18px;height:18px;margin:0"> Ingat PC ini 30 hari (tanpa kode lagi)</label><button>Masuk</button>${if (err != null) "<div class=\"e\">$err</div>" else ""}</form></body></html>"""
+<input name="pin" inputmode="numeric" maxlength="7" autocomplete="off" autofocus placeholder="••••••"><label style="display:flex;gap:8px;align-items:center;justify-content:center;font-size:14px;color:#47604f;margin-bottom:12px"><input type="checkbox" name="keep" value="1" style="width:18px;height:18px;margin:0"> Ingat PC ini 30 hari (hanya untuk laptop pribadi)</label><button>Masuk</button>${if (err != null) "<div class=\"e\">$err</div>" else ""}</form></body></html>"""
 }

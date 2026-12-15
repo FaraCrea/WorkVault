@@ -37,7 +37,7 @@ Impor chat .txt       ┘                                                       
 - **Ekspor**: ZIP per folder/pilihan (+daftar.csv, daftar-link.txt), Excel `.xlsx`, CSV, cadangan lengkap ZIP.
 - **Kirim bersih**: tanpa nama pengirim; foto JPEG tanpa EXIF/GPS, dokumen Office tanpa nama penulis. (PDF apa adanya.)
 - **Pratinjau**: PDF (PdfRenderer), foto (zoom), teks hasil OCR yang bisa disalin.
-- **Koneksi PC**: server HTTP lokal, PIN 6 digit, mati otomatis 10 menit; unggah file dari PC / unduh dari HP.
+- **Koneksi PC**: server HTTP lokal, PIN 6 digit, mati otomatis 15 menit tanpa aktivitas (diperpanjang saat dipakai); "Ingat PC ini" opsional, kedaluwarsa 30 hari; unggah file dari PC / unduh dari HP.
 - **Tampilan**: 6 tema (Segar hijau terang = bawaan, Langit, Kertas, Malam, Hutan, Senja) + Otomatis; ukuran huruf 4 tingkat.
 
 ## Hemat baterai (desain, bukan sekadar niat)
@@ -49,7 +49,7 @@ Impor chat .txt       ┘                                                       
 | Pekerjaan berat (OCR, parser) | Syarat `BatteryNotLow`; link butuh jaringan; satu worker berurutan + jeda 400 ms |
 | Cek harga | Harian, syarat Wi-Fi tak berbayar + di-charge + baterai tidak lemah |
 | Halaman web | Teks saja, maksimal 1,5 MB, tanpa gambar/video, tanpa WebView |
-| Koneksi PC | Foreground service sementara, berhenti otomatis 10 menit, tanpa wake lock |
+| Koneksi PC | Foreground service sementara, berhenti otomatis 15 menit tanpa aktivitas, wake lock parsial selama server menyala (maks 4 jam) |
 | UI | Tidak ada animasi/polling saat diam; tema gelap hemat di OLED |
 
 ## Penyimpanan data
@@ -159,3 +159,13 @@ Versi `armeabi-v7a` (HP lama) ada di `app/build/outputs/apk/release/`.
 ## Versi 1.10.3 – 1.10.4 (14 Nov 2026) — dibangun, menunggu izin pasang/terbit
 - 1.10.3: pekerjaan pemicu/scan file baru tidak lagi memakai syarat BatteryNotLow (akar masalah file WA telat: baterai S22 13%).
 - 1.10.4: `Repo.reconcile` (jalan tiap aplikasi dibuka) menyambungkan item yang salinannya terhapus manual ke file asli / menemukannya lewat SHA-256; sisanya status "Berkas hilang" + strip Rapikan + hapus massal. Sakelar Sampah (Pengaturan -> Sampah): off = purge langsung.
+
+
+## 1.15.0: tampilan premium dan perbaikan
+
+- Tema bawaan baru **Zamrud Emas** (terang) dan **Obsidian** (gelap); mode Otomatis memakai keduanya. Tema lama tetap tersedia.
+- Beranda: kartu **Brankas kamu** (jumlah link, file, yang aman, bilah kemajuan, tombol Amankan semua). Hanya tampil di halaman pertama tanpa filter tanggal/pengirim/tag/jenis/status.
+- Brankas kosong: sambutan dengan 3 cara menyimpan (Bagikan, tangkap notifikasi, impor chat).
+- Navigasi bawah: Beranda, Cari, **Simpan** (tengah), **Panduan**, Ke PC. Panduan = `Sheet.Control("guide")` (`ui/Premium.kt`).
+- Pengaturan dikelompokkan per bagian; tidak ada baris yang dihapus.
+- Perbaikan: item di Sampah yang masuk lagi dipulihkan (`Repo.addLink/addFile/addFileRef`); pengirim semu (Folder, Screenshot, Clipboard, PC) tidak lagi memakai "folder terakhir pengirim"; cadangan menyimpan `origPath`/`ref` dan pemulihan mendaftarkan ulang file WA sebagai rujukan; token "Ingat PC ini" berformat `acak.kedaluwarsa`, kotak centang mati secara bawaan.

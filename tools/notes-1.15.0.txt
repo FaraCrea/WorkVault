@@ -1,0 +1,11 @@
+Tampilan baru yang lebih rapi dan mudah dipakai. Semua fitur lama tetap ada.
+- Tema premium baru: Zamrud Emas (terang, bawaan) dan Obsidian (gelap). Tema lama tetap bisa dipilih di Tampilan & tema.
+- Beranda: kartu Brankas kamu di atas daftar (jumlah link, file, yang sudah aman) dan tombol Amankan semua.
+- Pengguna baru disambut dengan 3 cara menyimpan dari WhatsApp.
+- Navigasi bawah: tombol Simpan di tengah, menu Panduan baru berbahasa sehari-hari.
+- Pengaturan dikelompokkan (Mulai di sini, Menangkap otomatis, Folder, Tampilan, Harga INAPROC, Penyimpanan & keamanan, Aplikasi).
+Perbaikan:
+- Link atau file yang ada di Sampah lalu dibagikan lagi kini kembali muncul, tidak lagi hilang diam-diam.
+- File baru dari folder WhatsApp tidak lagi ikut ke folder proyek terakhir lalu tersalin otomatis.
+- Pulihkan cadangan: file yang dulu hanya dibaca dari folder WhatsApp didaftarkan ulang tanpa disalin, jadi tidak muncul file ganda.
+- Koneksi PC: pilihan Ingat PC ini kini mati secara bawaan dan benar-benar kedaluwarsa setelah 30 hari.

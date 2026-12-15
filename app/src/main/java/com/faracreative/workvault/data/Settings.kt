@@ -198,7 +198,7 @@ class Settings(ctx: Context) {
         get() = p.getBoolean("linkTipDismissed", false)
         set(v) { p.edit().putBoolean("linkTipDismissed", v).apply() }
 
-    private val _theme = MutableStateFlow(migrateTheme(p.getString("theme", "segar") ?: "segar"))
+    private val _theme = MutableStateFlow(migrateTheme(p.getString("theme", "zamrud") ?: "zamrud"))
     val theme: StateFlow<String> = _theme
     fun setTheme(v: String) { _theme.value = v; p.edit().putString("theme", v).apply() }
 

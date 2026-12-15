@@ -260,6 +260,7 @@ private fun HomeScreenInner(vm: MainViewModel, pc: PcInfo, actions: HomeActions,
             val rows = remember(visible, q) { buildRows(visible, q.isNotBlank()) }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 if (!selecting && q.isBlank()) {
+                    if (page == 0 && all.isNotEmpty() && vm.dateFilter == "all" && vm.senderFilter == "all" && vm.tagFilter == "all" && vm.extFilter == "all" && vm.stateFilter == "all") item(key = "hero") { VaultHero(vm, all, states) }
                     if (vm.health.issues > 0) item(key = "health") { Strip("warn", "warn", "Penangkapan otomatis bisa terlewat: ${vm.health.issues} pengaturan perlu diperbaiki.", "Perbaiki") { vm.sheet = Sheet.Control("health") } }
                     if (all.none { it.kind == "link" } && vm.linkTip && all.isNotEmpty()) item(key = "linktip") {
                         Strip("price", "chat", "Link lama di WhatsApp belum masuk. Ekspor chat per grup lalu impor di sini.", "Impor") { vm.linkTip = false; vm.settings.linkTipDismissed = true; vm.addTab = "folder"; vm.sheet = Sheet.Add }
@@ -275,7 +276,7 @@ private fun HomeScreenInner(vm: MainViewModel, pc: PcInfo, actions: HomeActions,
                     if (chg > 0 && vm.typeFilter != "price") item(key = "price") { Strip("price", "bolt", "$chg harga INAPROC berubah", "Lihat") { vm.typeFilter = "price" } }
                 }
                 if (q.isNotBlank() && ids != null) item(key = "count") { T("${visible.size} hasil untuk \u201c$q\u201d", 13, color = w.mu, modifier = Modifier.padding(start = 2.dp, top = 2.dp)) }
-                if (rows.isEmpty()) item(key = "empty") { EmptyState(q.isNotBlank(), vm) }
+                if (rows.isEmpty()) item(key = "empty") { if (all.isEmpty() && q.isBlank()) WelcomeEmpty(vm) else EmptyState(q.isNotBlank(), vm) }
                 items(rows, key = { r -> when (r) { is Row2.Header -> "h_" + r.text; is Row2.Card -> "c_" + r.item.id } }) { r ->
                     when (r) {
                         is Row2.Header -> T(r.text.uppercase(), 12, Bold, w.di, modifier = Modifier.padding(start = 2.dp, top = 2.dp))
@@ -307,7 +308,10 @@ fun TopBar(vm: MainViewModel, actions: HomeActions, showSender: Boolean) {
                 if (vm.health.issues > 0) Box(Modifier.align(Alignment.TopEnd).size(11.dp).clip(CircleShape).background(w.wa).border(2.dp, w.bg, CircleShape))
             }
             Spacer(Modifier.width(10.dp))
-            T("WorkVault", 19, Bold, modifier = Modifier.weight(1f), maxLines = 1)
+            Column(Modifier.weight(1f)) {
+                T("WorkVault", 18, FontWeight.ExtraBold, maxLines = 1, lineHeight = 22)
+                T("Brankas kerja dari WhatsApp", 11.5, Semi, w.gold, maxLines = 1, lineHeight = 14)
+            }
             val remindN = vm.items.collectAsStateWithLifecycle().value.count { it.remindAt != null }
             Box { IconBtn("bell", { vm.sheet = Sheet.Control("remind") }, w.tx)
                 if (remindN > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 3.dp).clip(CircleShape).background(w.wa).padding(horizontal = 5.dp, vertical = 1.dp)) { T(remindN.toString(), 10, FontWeight.ExtraBold, w.onwa) } }
@@ -317,7 +321,7 @@ fun TopBar(vm: MainViewModel, actions: HomeActions, showSender: Boolean) {
             IconBtn("back", { vm.searchOpen = false; vm.query = "" }, w.tx)
             Row(Modifier.weight(1f).height(44.dp).clip(RoundedCornerShape(13.dp)).background(w.inp).border(1.dp, w.bd2, RoundedCornerShape(13.dp)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) {
-                    if (vm.query.isEmpty()) T("Cari judul, merek, isi dokumen…", 14, color = w.di, maxLines = 1)
+                    if (vm.query.isEmpty()) T("Cari nama file, isi PDF, pengirim…", 14, color = w.di, maxLines = 1)
                     BasicTextField(vm.query, { vm.query = it }, Modifier.fillMaxWidth().focusRequester(fr), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = w.tx, fontSize = 15.sp),
                         cursorBrush = SolidColor(w.pr), keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }))
                 }
@@ -505,7 +509,7 @@ fun EmptyState(searching: Boolean, vm: MainViewModel) {
             T("Coba kata lain, atau ubah filter di atas.", 13, color = w.mu, align = androidx.compose.ui.text.style.TextAlign.Center)
         } else {
             T("Belum ada arsip di sini", 15, Bold)
-            T("Bagikan link atau file dari WhatsApp ke WorkVault, atau tambahkan lewat tombol Pindai & Tambah.", 13, color = w.mu, align = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 19)
+            T("Bagikan link atau file dari WhatsApp ke WorkVault, atau ketuk tombol Simpan di bawah.", 13, color = w.mu, align = androidx.compose.ui.text.style.TextAlign.Center, lineHeight = 19)
         }
         if (vm.filtersActive || vm.query.isNotBlank()) Btn("Hapus pencarian & filter", { vm.clearFilters(); vm.query = ""; vm.searchOpen = false }, small = true)
     }
@@ -682,18 +686,19 @@ fun CardBtn(label: String, icon: String, primary: Boolean, modifier: Modifier, o
 @Composable
 fun BottomNav(vm: MainViewModel, pc: PcInfo, actions: HomeActions) {
     val w = Wv
-    Row(Modifier.fillMaxWidth().background(w.s1).border(1.dp, w.bd).navigationBarsPadding().padding(horizontal = 10.dp, vertical = 6.dp), Arrangement.SpaceAround, Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(w.s1).border(1.dp, w.bd, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).navigationBarsPadding().padding(horizontal = 6.dp, vertical = 6.dp), Arrangement.SpaceAround, Alignment.CenterVertically) {
         NavItem("home", "Beranda", !vm.searchOpen, false) { vm.clearFilters(); vm.query = ""; vm.searchOpen = false }
-        NavItem("plus", "Tambah", vm.sheet == Sheet.Add, false) { vm.sheet = Sheet.Add }
         NavItem("search", "Cari", vm.searchOpen, false) { vm.searchOpen = true }
-        NavItem("pc", if (pc.on) "PC · Aktif" else "Koneksi PC", false, pc.on) { vm.sheet = Sheet.Pc }
+        SaveFab(vm.sheet == Sheet.Add) { vm.sheet = Sheet.Add }
+        NavItem("book", "Panduan", vm.sheet == Sheet.Control("guide"), false) { vm.sheet = Sheet.Control("guide") }
+        NavItem("pc", if (pc.on) "PC aktif" else "Ke PC", false, pc.on) { vm.sheet = Sheet.Pc }
     }
 }
 
 @Composable
 fun NavItem(icon: String, label: String, on: Boolean, dot: Boolean, onClick: () -> Unit) {
     val w = Wv
-    Column(Modifier.width(72.dp).height(50.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick), Arrangement.Center, Alignment.CenterHorizontally) {
+    Column(Modifier.width(66.dp).height(54.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick), Arrangement.Center, Alignment.CenterHorizontally) {
         Box { Ic(icon, if (on) w.pr else w.mu, 22.dp); if (dot) Box(Modifier.align(Alignment.TopEnd).size(9.dp).clip(CircleShape).background(w.ok)) }
         T(label, 12, Bold, if (on) w.pr else w.mu, maxLines = 1)
     }

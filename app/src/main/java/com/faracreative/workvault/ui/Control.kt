@@ -38,7 +38,7 @@ fun ControlSheet(vm: MainViewModel, page: String) {
     val title = when (page) {
         "health" -> "Kesehatan penangkapan"; "rules" -> "Aturan link"; "trash" -> "Sampah"; "theme" -> "Tampilan & tema"; "font" -> "Ukuran huruf"
         "watch" -> "Folder pantauan"; "folders" -> "Folder proyek"; "backup" -> "Cadangan & sinkron"; "battery" -> "Hemat baterai"; "shots" -> "Tangkapan layar"
-        "prices" -> "Pembaruan harga"; "ppn" -> "PPN harga INAPROC"; "update" -> "Pembaruan aplikasi"; "swipe" -> "Geser kiri / kanan"; "about" -> "Tentang WorkVault"; "remind" -> "Pengingat"; "stats" -> "Statistik & penyimpanan"; "frules" -> "Aturan folder otomatis"; "lock" -> "Kunci aplikasi"; "storage" -> "Penyimpanan berkas"; else -> "Pengaturan & alat"
+        "prices" -> "Pembaruan harga"; "ppn" -> "PPN harga INAPROC"; "update" -> "Pembaruan aplikasi"; "swipe" -> "Geser kiri / kanan"; "about" -> "Tentang WorkVault"; "remind" -> "Pengingat"; "stats" -> "Statistik & penyimpanan"; "frules" -> "Aturan folder otomatis"; "lock" -> "Kunci aplikasi"; "storage" -> "Penyimpanan berkas"; "guide" -> "Panduan pemakaian"; else -> "Pengaturan & alat"
     }
     SheetFrame(title, { vm.sheet = null }, back) {
         when (page) {
@@ -62,6 +62,7 @@ fun ControlSheet(vm: MainViewModel, page: String) {
             "frules" -> FolderRulesPage(vm)
             "battery" -> BatteryPage()
             "shots" -> ShotsPage(vm)
+            "guide" -> GuidePage(vm)
             else -> MainPage(vm)
         }
     }
@@ -76,7 +77,11 @@ private fun MainPage(vm: MainViewModel) {
     val trees by vm.settings.trees.collectAsStateWithLifecycle()
     val n = vm.health.issues
     fun go(p: String) { vm.sheet = Sheet.Control(p) }
+    SectionLabel("Mulai di sini")
+    ListRow("book", "Panduan pemakaian", "Cara menyimpan dari WhatsApp, mencari, dan membuka dari laptop", { go("guide") })
+    ListRow("sparkle", "Panduan awal", "Atur izin dalam 3 langkah", { vm.openSheet(Sheet.Onboard) })
     ListRow("shield", "Kesehatan penangkapan", "Izin, folder WhatsApp, dan hemat baterai", { go("health") }) { Badge(if (n > 0) "$n perlu dicek" else "Aman", if (n > 0) w.wa else w.ok) }
+    SectionLabel("Menangkap otomatis")
     val clipOn by vm.settings.clipDetect.collectAsStateWithLifecycle()
     ListRow("copy", "Deteksi link di clipboard", "Saat WorkVault dibuka dan ada link tersalin yang belum tersimpan, muncul tawaran Simpan. Tips: tambahkan ubin “Simpan link” di panel cepat HP untuk menyimpan tanpa membuka aplikasi.", { vm.settings.setClipDetect(!clipOn) }) { Switch(clipOn) }
     val pairOn by vm.settings.pairShots.collectAsStateWithLifecycle()
@@ -86,8 +91,11 @@ private fun MainPage(vm: MainViewModel) {
     ListRow("star", "Tag otomatis menurut situs", "Link Instagram, TikTok, YouTube, Shopee, Maps, INAPROC, dan lainnya langsung diberi tag situsnya", { vm.settings.setAutoTag(!autoTag); if (!autoTag) vm.applySiteTags() }) { Switch(autoTag) }
     ListRow("list", "Aturan link", "Link dan file dari siapa atau grup mana yang ditangkap, plus kata kunci", { go("rules") })
     ListRow("folder", "Folder pantauan", if (trees.isEmpty()) "Belum ada. Tambahkan WhatsApp Documents" else "${trees.size} folder dipantau", { go("watch") })
+    ListRow("folder", "Aturan folder otomatis", "Chat/pengirim tertentu langsung ke folder tertentu", { go("frules") })
+    SectionLabel("Folder")
     ListRow("folder", "Folder proyek", "Tambah atau hapus folder", { go("folders") })
-    ListRow("sparkle", "Tampilan & tema", "Tema aktif: " + (if (theme == "auto") "Otomatis (ikut HP)" else WvThemes.firstOrNull { it.id == theme }?.name ?: "Segar"), { go("theme") }) {
+    SectionLabel("Tampilan")
+    ListRow("sparkle", "Tampilan & tema", "Tema aktif: " + (if (theme == "auto") "Otomatis (ikut HP)" else WvThemes.firstOrNull { it.id == theme }?.name ?: "Zamrud Emas"), { go("theme") }) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { WvThemes.forEach { t -> Box(Modifier.size(12.dp).clip(CircleShape).background(t.pr).border(1.dp, w.bd2, CircleShape)) } }
     }
     ListRow("text", "Ukuran huruf", fontLabel(font), { go("font") })
@@ -99,17 +107,18 @@ private fun MainPage(vm: MainViewModel) {
     val lastB by vm.settings.lastBackup.collectAsStateWithLifecycle()
     val shared by vm.settings.sharedStorage.collectAsStateWithLifecycle()
     val ppn by vm.settings.ppnPct.collectAsStateWithLifecycle()
+    SectionLabel("Harga INAPROC")
     ListRow("bolt", "PPN harga INAPROC", fmtPct(ppn) + "% · dipakai menghitung harga dasar", { go("ppn") })
     ListRow("refresh", "Pembaruan harga", if (ph == 0) "Otomatis mati · cek manual" else "Otomatis tiap " + priceLabel(ph), { go("prices") })
+    SectionLabel("Penyimpanan & keamanan")
     ListRow("folder", "Penyimpanan berkas", if (shared && com.faracreative.workvault.capture.AutoFolders.hasAccess(androidx.compose.ui.platform.LocalContext.current)) "Folder WorkVault (terlihat di File Manager)" else "Penyimpanan pribadi aplikasi", { go("storage") })
     ListRow("cloud", "Cadangan & sinkron", if (lastB > 0) "Terakhir: " + Fmt.dateTime(lastB) else "Belum pernah dicadangkan", { go("backup") })
     val lockOn by vm.settings.lockOn.collectAsStateWithLifecycle()
     ListRow("lock", "Kunci aplikasi", if (lockOn) "Aktif · pakai kunci layar HP" else "Mati", { go("lock") })
-    ListRow("folder", "Aturan folder otomatis", "Chat/pengirim tertentu langsung ke folder tertentu", { go("frules") })
     ListRow("list", "Statistik & penyimpanan", "Jumlah arsip, ukuran per folder, file terbesar", { go("stats") })
     ListRow("trash", "Sampah", if (vm.settings.trashEnabled.collectAsStateWithLifecycle().value) "Dihapus permanen setelah 30 hari" else "Mati \u00B7 hapus langsung permanen", { go("trash") }) { Badge(trash.size.toString(), w.mu) }
+    SectionLabel("Aplikasi")
     ListRow("battery", "Hemat baterai", "Cara WorkVault menjaga baterai tetap awet", { go("battery") })
-    ListRow("sparkle", "Panduan awal", "Atur izin dalam 3 langkah", { vm.openSheet(Sheet.Onboard) })
     val upd by com.faracreative.workvault.update.Updater.state.collectAsStateWithLifecycle()
     ListRow("download", "Pembaruan aplikasi", if (upd is com.faracreative.workvault.update.UpdateState.Available) "Versi baru tersedia" else "Versi ${BuildConfig.VERSION_NAME} \u00B7 cek otomatis dari GitHub", { go("update") }) {
         if (upd is com.faracreative.workvault.update.UpdateState.Available) Badge("Baru", w.pr) else Ic("chev", w.di, 18.dp)
