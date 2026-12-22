@@ -122,10 +122,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     var sheetParent by mutableStateOf<Sheet?>(null)
     var sheet: Sheet?
         get() = _sheet
-        set(v) { if (v == null) sheetParent = null; _sheet = v }
-    fun openSheet(s: Sheet) { sheetParent = _sheet; _sheet = s }
+        set(v) { if (v == null) { sheetParent = null; controlFromMain = false }; startAdd(v); _sheet = v }
+    /** True bila halaman Pengaturan dibuka dari daftar Pengaturan, sehingga panah Kembali kembali ke daftar itu. Dari Beranda (lonceng, Panduan) panah tidak ditampilkan. */
+    var controlFromMain by mutableStateOf(false)
+    fun openSheet(s: Sheet) { sheetParent = _sheet; startAdd(s); _sheet = s }
+    /** Saat lembar Simpan baru dibuka, mulai dari langkah yang diminta (mis. "chat"), lalu kembalikan permintaan ke daftar pilihan. */
+    private fun startAdd(v: Sheet?) {
+        if (v == Sheet.Add && _sheet != Sheet.Add) { addStep = addTab.let { t -> if (t == "link" || t == "ocr" || t.isBlank()) "menu" else t }; addTab = "menu" }
+    }
     fun sheetBack() { val p = sheetParent; sheetParent = null; _sheet = p }
     var addTab by mutableStateOf("menu")
+    /** Langkah yang sedang tampil di lembar Simpan, supaya tombol Kembali HP kembali ke daftar pilihan dulu. */
+    var addStep by mutableStateOf("menu")
     var linkTip by mutableStateOf(!Repo.settings.linkTipDismissed)
     var priceBusy by mutableStateOf<Pair<Int, Int>?>(null)   // selesai / total
     var backupBusy by mutableStateOf(false)
@@ -215,14 +223,14 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun secure(id: Long) {
-        viewModelScope.launch(Dispatchers.IO) { val ok = Repo.secure(id); toast(if (ok) "Aman: salinan dibuat di WorkVault" else "File asli sudah tidak ada, tidak bisa disalin") }
+        viewModelScope.launch(Dispatchers.IO) { val ok = Repo.secure(id); toast(if (ok) "File sudah diamankan. Tetap ada walau chat WhatsApp dihapus" else "File sudah tidak ada di HP, jadi tidak bisa diamankan") }
     }
     fun unsecure(id: Long) {
-        viewModelScope.launch(Dispatchers.IO) { val ok = Repo.unsecure(id); toast(if (ok) "Salinan dihapus. Kembali membaca file asli (file WA)" else "File asli tidak ditemukan, salinan dipertahankan") }
+        viewModelScope.launch(Dispatchers.IO) { val ok = Repo.unsecure(id); toast(if (ok) "Salinan dihapus. File kembali hanya ada di WhatsApp" else "File di WhatsApp tidak ditemukan, jadi salinannya tetap disimpan") }
     }
     fun secureAll(ids: Collection<Long>) {
         toast("Menyalin ${ids.size} file\u2026")
-        viewModelScope.launch(Dispatchers.IO) { val n = Repo.secureAll(ids); toast("$n file diamankan (disalin ke WorkVault)") }
+        viewModelScope.launch(Dispatchers.IO) { val n = Repo.secureAll(ids); toast("$n file sudah diamankan") }
     }
 
     /** Hapus. Bila ada file yang masih asli di WhatsApp (belum disalin), tanyakan dulu: salin ke Sampah atau hapus dari daftar saja. */
@@ -231,9 +239,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val unsafe = items.value.filter { it.id in list && it.kind == "file" && states.value[it.id] == "wa" }
         if (unsafe.isNotEmpty()) {
             dialog = Dlg.Unsafe(
-                "Hapus file yang belum disalin?",
-                (if (unsafe.size == 1) "\u201c${unsafe.first().title}\u201d" else "${unsafe.size} file") + " masih asli di WhatsApp dan belum disalin. WorkVault tidak pernah menghapus atau memindahkan file WhatsApp-mu; yang dihapus hanya catatannya.",
-                "Salin ke Sampah dulu (30 hari)", "Hapus dari daftar saja",
+                "Hapus file yang belum diamankan?",
+                (if (unsafe.size == 1) "\u201c${unsafe.first().title}\u201d" else "${unsafe.size} file") + " belum diamankan, jadi WorkVault belum punya salinannya. File di WhatsApp tidak ikut terhapus. Pilih apakah salinannya disimpan dulu di Sampah supaya masih bisa dipulihkan.",
+                "Simpan salinan di Sampah (30 hari)", "Hapus dari daftar saja",
                 { viewModelScope.launch(Dispatchers.IO) { Repo.secureAll(unsafe.map { it.id }); trashNow(list) } }, { trashNow(list) })
             return
         }
@@ -243,7 +251,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Hapus permanen sekarang (tanpa Sampah). Hanya salinan WorkVault yang dihapus; file asli WhatsApp tidak disentuh. */
     // ---- link di clipboard
     var clipUrl by mutableStateOf<String?>(null)
-    var folderMenuOpen by mutableStateOf(false)
 
     /** Dipanggil saat jendela fokus (Android hanya mengizinkan membaca clipboard saat aplikasi di depan). */
     fun checkClipboard(cm: android.content.ClipboardManager) {
@@ -294,6 +301,13 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setRemind(id: Long, at: Long?) {
         viewModelScope.launch(Dispatchers.IO) { Repo.setRemind(id, at) }
         if (at != null) toast("Pengingat: ${Fmt.remind(at)}" + if (!Notifs.canPost(ctx)) " (izinkan notifikasi agar muncul)" else "")
+    }
+
+    /** Hapus folder dengan penjelasan: folder berisi tidak bisa dihapus, jadi tawarkan melihat isinya, bukan tombol Hapus yang pasti gagal. */
+    fun askDeleteFolder(name: String, count: Int) {
+        dialog = if (count > 0) Dlg.Confirm("Folder \u201c$name\u201d masih berisi $count arsip", "Pindahkan dulu isinya ke folder lain, lalu hapus foldernya. Arsipmu tidak ikut terhapus.", "Lihat isinya", false) {
+            folderFilter = name; searchOpen = false; query = ""; sheet = null
+        } else Dlg.Confirm("Hapus folder \u201c$name\u201d?", "Folder ini kosong. Menghapusnya tidak menghapus arsip apa pun.", "Hapus folder", true) { deleteFolder(name) }
     }
 
     fun addFolder(name: String, thenMove: Collection<Long> = emptyList()) {

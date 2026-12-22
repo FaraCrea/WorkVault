@@ -13,7 +13,19 @@ Tampilan baru yang lebih rapi dan mudah dipakai. Semua fitur lama tetap ada.
 - Geser kiri/kanan untuk ganti folder kini mati secara bawaan (bisa dinyalakan lagi di Pengaturan lanjutan).
 - Tema premium baru: Zamrud Emas (terang, bawaan) dan Obsidian (gelap). Tema lama tetap bisa dipilih.
 - Pengguna baru disambut dengan 3 cara menyimpan dari WhatsApp, dan menu Panduan berbahasa sehari-hari.
+- Pemberitahuan file yang belum diamankan kini ada di kartu "Perlu perhatianmu", bukan kartu besar terpisah.
+- Folder: tombol ⋯ di setiap folder untuk melihat isi, mengekspor, mengganti nama, atau menghapus folder.
+- Tombol Kembali di HP pada lembar Simpan kembali ke daftar pilihan dulu, tidak langsung menutup.
+- Menempel link tanpa https:// (mis. www.situs.com) kini diterima.
+- Pengingat yang sudah dipasang bisa diubah dengan mengetuknya.
+- Tombol ikon kini punya nama untuk pembaca layar (TalkBack).
 Perbaikan:
+- Hapus dari daftar (file hilang), Hapus salinan, berhenti memantau folder, dan mematikan cadangan otomatis kini meminta konfirmasi dulu.
+- Hapus folder yang masih berisi tidak lagi menampilkan tombol yang pasti gagal; WorkVault menawarkan melihat isinya.
+- Geser kiri/kanan di bagian atas Beranda tidak lagi mengganti Semua/File/Link diam-diam saat fitur geser dimatikan.
+- Ketuk titik halaman folder kini membuka daftar folder (sebelumnya tidak terjadi apa-apa).
+- Panah Kembali di Panduan dan Pengingat tidak lagi melompat ke Pengaturan.
+- Pemindaian folder WhatsApp tidak lagi melewatkan file yang waktu ubahnya sama persis di batas 250 file.
 - Tombol Catatan dulu menampilkan ikon file; kini ikon pena.
 - Link atau file yang ada di Sampah lalu dibagikan lagi kini kembali muncul, tidak lagi hilang diam-diam.
 - File baru dari folder WhatsApp tidak lagi ikut ke folder proyek terakhir lalu tersalin otomatis.

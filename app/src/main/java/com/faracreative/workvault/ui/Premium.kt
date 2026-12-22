@@ -125,24 +125,24 @@ fun GuidePage(vm: MainViewModel) {
         "Selesai. Muncul tulisan Tersimpan, dan arsipnya ada di Beranda.",
     ))
     GuideBlock("bell", "Tangkap link otomatis dari notifikasi", listOf(
-        "Buka Panduan awal, lalu izinkan akses notifikasi.",
+        "Ketuk tombol di bawah, lalu izinkan akses notifikasi.",
         "Setiap link yang masuk lewat WhatsApp, WhatsApp Business, atau Outlook langsung tercatat beserta pengirimnya.",
-        "Atur siapa saja yang ditangkap di Aturan link.",
-    ), "Buka Panduan awal") { vm.openSheet(Sheet.Onboard) }
+        "Mau memilih grup atau orang tertentu saja? Buka Pengaturan › Pengaturan lanjutan › Aturan link.",
+    ), "Atur izin sekarang") { vm.openSheet(Sheet.Onboard) }
     GuideBlock("folder", "Ambil file dari folder WhatsApp", listOf(
-        "Tambahkan folder WhatsApp Documents di Folder pantauan.",
+        "Ketuk tombol di bawah, lalu Deteksi folder WhatsApp otomatis.",
         "File PDF, Word, Excel, dan lainnya yang kamu terima otomatis masuk ke daftar.",
         "Tombol Amankan menyimpan salinan sendiri supaya file tidak ikut hilang saat chat dihapus.",
-    ), "Atur folder pantauan") { vm.sheet = Sheet.Control("watch") }
+    ), "Atur folder WhatsApp") { vm.openSheet(Sheet.Control("watch")) }
     GuideBlock("chat", "Impor link dari chat lama", listOf(
         "Di WhatsApp, buka grup, ketuk nama grup, pilih Ekspor chat, tanpa media.",
         "Pilih WorkVault sebagai tujuan, atau ketuk Simpan lalu Impor link dari chat lama.",
         "Semua link lama di grup itu masuk sekaligus.",
-    ), "Buka Impor") { vm.addTab = "chat"; vm.sheet = Sheet.Add }
+    ), "Buka Impor") { vm.addTab = "chat"; vm.openSheet(Sheet.Add) }
     GuideBlock("search", "Mencari lagi", listOf(
         "Ketuk kotak Cari di atas Beranda, lalu ketik kata apa saja: nama file, isi PDF, nama pengirim, atau nama grup.",
         "Pilih Semua, File, atau Link. Ketuk Saring untuk memilih tanggal, pengirim, jenis file, atau folder.",
-        "Ketuk Folder di bawah untuk melihat isi satu folder saja.",
+        "Ketuk Folder di bawah untuk melihat isi satu folder saja. Ketuk ⋯ di samping folder untuk mengekspor, mengganti nama, atau menghapusnya.",
     ))
     GuideBlock("open", "Membuka, mengirim, dan merapikan", listOf(
         "Di setiap kartu ada tombol Buka dan Kirim.",
@@ -152,19 +152,19 @@ fun GuidePage(vm: MainViewModel) {
     GuideBlock("select", "Memilih banyak sekaligus", listOf(
         "Tekan lama satu kartu sampai muncul tanda centang.",
         "Ketuk kartu lain untuk ikut memilih.",
-        "Di bawah muncul Kirim, Pindah, Hapus, dan Lainnya (tag, ekspor, bandingkan harga).",
+        "Di bawah muncul Kirim, Pindah, Hapus, dan Lainnya (sematkan, tag, ekspor, bandingkan harga, kirim ke PC).",
     ))
     GuideBlock("pc", "Buka dari laptop", listOf(
         "Ketuk Ke PC di bawah, lalu Nyalakan. HP dan laptop harus di Wi-Fi yang sama.",
         "Ketik alamat yang tampil di browser laptop, masukkan PIN 6 angka.",
         "Dari laptop kamu bisa cari, unduh, unggah, dan rapikan arsip.",
-    ), "Buka Koneksi PC") { vm.sheet = Sheet.Pc }
+    ), "Buka Koneksi PC") { vm.openSheet(Sheet.Pc) }
     GuideBlock("cloud", "Jaga data tetap aman", listOf(
         "Buat cadangan berkala di Cadangan & sinkron, sertakan file.",
         "Simpan file cadangan di Google Drive atau laptop.",
         "Barang yang dihapus masuk Sampah dulu selama 30 hari.",
-    ), "Buka Cadangan") { vm.sheet = Sheet.Control("backup") }
-    T("Butuh bantuan lain? Ketuk logo W di kiri atas untuk memeriksa izin dan penangkapan otomatis.", 12.5, color = w.di, lineHeight = 18)
+    ), "Buka Cadangan") { vm.openSheet(Sheet.Control("backup")) }
+    T("Ada link atau file yang tidak masuk? Buka Pengaturan (ikon roda gigi di kanan atas), lalu Cek apakah WorkVault bekerja.", 12.5, color = w.di, lineHeight = 18)
 }
 
 @Composable

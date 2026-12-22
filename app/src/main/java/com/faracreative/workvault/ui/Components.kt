@@ -28,6 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -97,9 +99,17 @@ fun Btn(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, kind: 
 }
 
 @Composable
-fun IconBtn(icon: String, onClick: () -> Unit, tint: Color = Wv.mu, bg: Color? = null, size: Dp = 44.dp, iconSize: Dp = 22.dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(13.dp)).then(if (bg != null) Modifier.background(bg) else Modifier).clickable(onClick = onClick), Alignment.Center) { Ic(icon, tint, iconSize) }
+fun IconBtn(icon: String, onClick: () -> Unit, tint: Color = Wv.mu, bg: Color? = null, size: Dp = 44.dp, iconSize: Dp = 22.dp, desc: String? = null) {
+    // Tombol ikon selalu punya nama untuk pembaca layar (TalkBack), supaya tidak dibacakan sebagai "tombol" saja.
+    val label = desc ?: ICON_LABELS[icon] ?: icon
+    Box(Modifier.size(size).clip(RoundedCornerShape(13.dp)).then(if (bg != null) Modifier.background(bg) else Modifier).clickable(onClick = onClick)
+        .semantics { contentDescription = label }, Alignment.Center) { Ic(icon, tint, iconSize) }
 }
+
+private val ICON_LABELS = mapOf(
+    "x" to "Tutup atau hapus", "back" to "Kembali", "bell" to "Pengingat", "gear" to "Pengaturan", "edit" to "Ubah nama", "trash" to "Hapus",
+    "download" to "Ekspor", "open" to "Buka di aplikasi lain", "star" to "Sematkan", "more" to "Pilihan lain", "search" to "Cari",
+)
 
 @Composable
 fun Badge(text: String, color: Color, bg: Color = color.copy(alpha = .15f)) {

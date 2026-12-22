@@ -115,7 +115,8 @@ fun Root(vm: MainViewModel) {
             // di dalam lembar: ke lembar induk, lalu ke halaman utama Pengaturan, baru menutup lembar
             sh != null -> when {
                 vm.sheetParent != null -> vm.sheetBack()
-                sh is Sheet.Control && sh.page != "main" -> vm.sheet = Sheet.Control("main")
+                sh == Sheet.Add && vm.addStep != "menu" -> vm.addStep = "menu"
+                sh is Sheet.Control && sh.page != "main" && vm.controlFromMain -> vm.sheet = Sheet.Control("main")
                 else -> vm.sheet = null
             }
             vm.selection.isNotEmpty() -> vm.clearSelection()

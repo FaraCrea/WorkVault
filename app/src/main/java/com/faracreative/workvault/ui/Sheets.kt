@@ -113,6 +113,8 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
             if (it.kind == "file" && it.sub in setOf("pdf", "img", "xlsx", "doc")) Btn("Pratinjau", { vm.preview = id }, Modifier.weight(1f), icon = "eye")
             Btn("Kirim", { actions.share(listOf(id)) }, Modifier.weight(1f), icon = "share")
         }
+        // Status keamanan file ditaruh di atas, karena ini hal terpenting yang perlu diputuskan untuk file dari WhatsApp.
+        if (it.kind == "file" && it.sub != "inaproc") SavePanel(vm, it)
         if (PcState.state.collectAsStateWithLifecycle().value.on) Btn("Kirim ke PC", { vm.toast(if (PcState.push(listOf(id))) "Dikirim ke PC. Halaman WorkVault di PC mengunduhnya otomatis." else "Koneksi PC sedang mati") }, Modifier.fillMaxWidth(), icon = "pc")
         if (it.kind == "file" && it.sub == "img" && body.isNullOrBlank()) {
             Btn("Baca teks di gambar", { vm.readText(id) }, Modifier.fillMaxWidth(), icon = "text")
@@ -124,15 +126,16 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
         }
         Field("Pengingat") {
             HScroll {
-                if (it.remindAt != null) { Chip(Fmt.remind(it.remindAt), true, icon = "bell") {}; Chip("Hapus", false) { vm.setRemind(id, null) } }
+                val pickTime = {
+                    val c = Calendar.getInstance()
+                    DatePickerDialog(ctx, { _, y, m, d -> TimePickerDialog(ctx, { _, h, mi -> vm.setRemind(id, Calendar.getInstance().apply { set(y, m, d, h, mi, 0) }.timeInMillis) }, 9, 0, true).show() }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH]).show()
+                }
+                if (it.remindAt != null) { Chip(Fmt.remind(it.remindAt) + " · ubah", true, icon = "bell") { pickTime() }; Chip("Hapus pengingat", false) { vm.setRemind(id, null) } }
                 else {
                     Chip("Besok, 09.00", false, icon = "bell") { vm.setRemind(id, reminderAt(1)) }
                     Chip("3 hari lagi", false, icon = "bell") { vm.setRemind(id, reminderAt(3)) }
                     Chip("Minggu depan", false, icon = "bell") { vm.setRemind(id, reminderAt(7)) }
-                    Chip("Pilih waktu…", false, icon = "clock") {
-                        val c = Calendar.getInstance()
-                        DatePickerDialog(ctx, { _, y, m, d -> TimePickerDialog(ctx, { _, h, mi -> vm.setRemind(id, Calendar.getInstance().apply { set(y, m, d, h, mi, 0) }.timeInMillis) }, 9, 0, true).show() }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH]).show()
-                    }
+                    Chip("Pilih waktu…", false, icon = "clock") { pickTime() }
                 }
             }
         }
@@ -193,7 +196,7 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
                 Btn(if (id in vm.reading) "Membaca ulang… mohon tunggu" else "Baca ulang info lokasi", { vm.reenrichMaps(id) }, Modifier.fillMaxWidth(), small = true, icon = "refresh", enabled = id !in vm.reading)
                 if (it.lat != null) Btn("Buka di aplikasi Peta", { try { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${it.lat},${it.lng}?q=${it.lat},${it.lng}(${Uri.encode(it.title)})")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { openItem(ctx, it) { m -> vm.toast(m) } } }, Modifier.fillMaxWidth(), small = true, icon = "pin")
             }
-            it.kind == "file" -> { SavePanel(vm, it); Box2 { KV("Ukuran", Fmt.size(it.size)); if (more) KV("Kode unik file", (it.sha256?.take(12) ?: "-") + "…") } }
+            it.kind == "file" -> { Box2 { KV("Ukuran", Fmt.size(it.size)); if (more) KV("Kode unik file", (it.sha256?.take(12) ?: "-") + "…") } }
             else -> Box2 { KV("Alamat", it.url ?: "", w.pr) }
         }
 
@@ -250,13 +253,20 @@ fun DetailSheet(vm: MainViewModel, id: Long, actions: HomeActions) {
 }
 
 // ======================================================================= TAMBAH
+/** "www.contoh.com/a" atau "contoh.com" dilengkapi menjadi "https://…"; teks yang bukan alamat dibiarkan apa adanya. */
+fun withScheme(raw: String): String {
+    val t = raw.trim()
+    if (t.isEmpty() || t.startsWith("http://", true) || t.startsWith("https://", true)) return t
+    return if (!t.contains(' ') && Regex("""^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+([/:?#].*)?$""").matches(t)) "https://$t" else t
+}
 @Composable
 fun AddSheet(vm: MainViewModel) {
     val w = Wv
     val ctx = LocalContext.current
     val folders by vm.folders.collectAsStateWithLifecycle()
     val trees by vm.settings.trees.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(vm.addTab.let { t -> if (t == "link" || t == "ocr") "menu" else t }.also { vm.addTab = "menu" }) }
+    val tab = vm.addStep
+    fun step(s: String) { vm.addStep = s }
     var url by remember { mutableStateOf("") }
     var folder by remember { mutableStateOf(Repo.settings.lastFolder.ifBlank { folders.firstOrNull()?.name ?: "Umum" }) }
     var photoUri by remember { mutableStateOf<Uri?>(null) }
@@ -273,16 +283,16 @@ fun AddSheet(vm: MainViewModel) {
         val u = FileProvider.getUriForFile(ctx, ctx.packageName + ".files", f); photoUri = u; takePhoto.launch(u)
     }
     val title = when (tab) { "link" -> "Simpan link"; "folder" -> "Ambil dari folder WhatsApp"; "chat" -> "Impor link dari chat lama"; else -> "Simpan ke WorkVault" }
-    SheetFrame(title, { vm.sheet = null }, if (tab == "menu") null else ({ tab = "menu" })) {
+    SheetFrame(title, { vm.sheet = null }, if (tab == "menu") null else ({ step("menu") })) {
         when (tab) {
             "menu" -> {
                 Note("Paling mudah: di WhatsApp tekan lama pesan atau file, ketuk Bagikan, lalu pilih WorkVault. Atau pilih salah satu cara di bawah.")
-                ListRow("link", "Tempel atau ketik link", "Link INAPROC, Google Maps, Shopee, atau situs apa saja", { tab = "link" })
+                ListRow("link", "Tempel atau ketik link", "Link INAPROC, Google Maps, Shopee, atau situs apa saja", { step("link") })
                 ListRow("upload", "Pilih file dari HP", "PDF, Excel, Word, foto, ZIP", { pickFiles.launch(arrayOf("*/*")) })
                 ListRow("camera", "Foto dokumen", "Surat jalan, faktur, brosur. Tulisannya dibaca agar bisa dicari", { takeScan() })
                 ListRow("image", "Ambil foto dari galeri", "Foto yang sudah ada di HP", { pickImages.launch("image/*") })
-                ListRow("folder", "Ambil otomatis dari folder WhatsApp", "File yang kamu terima masuk sendiri, termasuk bila pesannya dihapus", { tab = "folder" })
-                ListRow("chat", "Impor link dari chat lama", "Ambil semua link lama di satu grup sekaligus", { tab = "chat" })
+                ListRow("folder", "Ambil otomatis dari folder WhatsApp", "File yang kamu terima masuk sendiri, termasuk bila pesannya dihapus", { step("folder") })
+                ListRow("chat", "Impor link dari chat lama", "Ambil semua link lama di satu grup sekaligus", { step("chat") })
             }
             "link" -> {
                 Field("Alamat link") {
@@ -290,11 +300,13 @@ fun AddSheet(vm: MainViewModel) {
                         TextBox(url, { url = it }, "https://…", Modifier.weight(1f), KeyboardType.Uri)
                         Btn("Tempel", { val cb = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager; url = cb.primaryClip?.getItemAt(0)?.coerceToText(ctx)?.toString()?.trim().orEmpty() }, small = true)
                     }
-                    val d = when (Urls.classify(url.trim())) { "inaproc" -> "✓ Terdeteksi: produk INAPROC (harga dan PPN dibaca otomatis)"; "maps" -> "✓ Terdeteksi: lokasi Google Maps"; else -> if (url.isBlank()) "" else "Link web biasa: isinya dibaca agar bisa dicari" }
+                    val d = when (Urls.classify(withScheme(url))) { "inaproc" -> "✓ Terdeteksi: produk INAPROC (harga dan PPN dibaca otomatis)"; "maps" -> "✓ Terdeteksi: lokasi Google Maps"; else -> if (url.isBlank()) "" else "Link web biasa: isinya dibaca agar bisa dicari" }
                     if (d.isNotBlank()) T(d, 12.5, color = w.mu)
                 }
                 Field("Simpan ke folder") { HScroll { folders.forEach { f -> Chip(f.name, folder == f.name, icon = "folder") { folder = f.name } } } }
-                Btn("Simpan link", { vm.saveLink(url, folder); if (url.isNotBlank() && url.trim().startsWith("http", true)) vm.sheet = null }, Modifier.fillMaxWidth(), BtnKind.Pri, "check", enabled = url.isNotBlank())
+                // Orang sering menempel "www.situs.com" atau "situs.com/..." tanpa https://. Lengkapi otomatis supaya tidak ditolak.
+                val fixed = withScheme(url)
+                Btn("Simpan link", { vm.saveLink(fixed, folder); if (fixed.startsWith("http", true)) vm.sheet = null }, Modifier.fillMaxWidth(), BtnKind.Pri, "check", enabled = url.isNotBlank())
             }
             "ocr" -> {
                 Hint("Foto surat jalan, faktur, atau brosur. Teks di dalam foto dibaca otomatis tanpa internet, jadi bisa dicari nanti.")
@@ -312,7 +324,7 @@ fun AddSheet(vm: MainViewModel) {
                 Btn(if (trees.isEmpty()) "Deteksi folder WhatsApp otomatis" else "Deteksi ulang folder WhatsApp", { vm.autoSetup() }, Modifier.fillMaxWidth(), if (trees.isEmpty()) BtnKind.Pri else BtnKind.Normal, "sparkle")
                 Btn("Pilih folder manual (mis. Downloads)", { pickTree.launch(waHint) }, Modifier.fillMaxWidth(), icon = "folder")
                 if (trees.isNotEmpty()) Btn("Pindai arsip lama sekarang", { vm.scanOld() }, Modifier.fillMaxWidth(), icon = "refresh")
-                Btn("Impor link dari chat lama", { tab = "chat" }, Modifier.fillMaxWidth(), icon = "chat")
+                Btn("Impor link dari chat lama", { step("chat") }, Modifier.fillMaxWidth(), icon = "chat")
             }
             "chat" -> {
                 Hint("Link lama yang pernah dikirim di grup atau chat WhatsApp bisa diambil sekaligus lewat fitur Ekspor chat di WhatsApp.")
@@ -366,7 +378,7 @@ fun PcSheet(vm: MainViewModel, pc: PcInfo) {
                 Btn("Salin alamat", { copyText(ctx, "Alamat WorkVault", pc.url); vm.toast("Alamat disalin") }, Modifier.weight(1f), small = true, icon = "copy")
             }
             T("Di browser PC kamu bisa mengelola seluruh arsip: cari, pindah folder, beri tag, ubah nama, catatan, hapus, unduh, dan tarik file dari PC. Perubahan langsung tampil di HP.", 12.5, color = w.mu, lineHeight = 18)
-            T("Kirim dari HP ke PC: buka arsip lalu ketuk “Kirim ke PC”, atau pilih beberapa lalu ketuk “Ke PC”. PC yang dicentang “Ingat PC ini” tidak perlu kode lagi selama 30 hari.", 12.5, color = w.mu, lineHeight = 18)
+            T("Kirim dari HP ke PC: buka arsip lalu ketuk “Kirim ke PC”, atau pilih beberapa arsip lalu ketuk Lainnya › Kirim ke PC. PC yang dicentang “Ingat PC ini” tidak perlu kode lagi selama 30 hari.", 12.5, color = w.mu, lineHeight = 18)
             Btn("Lupakan semua PC yang diingat", { PcState.forgetPcs(); vm.toast("Semua PC harus memasukkan kode lagi") }, Modifier.fillMaxWidth(), small = true)
             Hint("Tidak ada Wi-Fi bersama? Nyalakan Hotspot HP lalu sambungkan PC ke hotspot itu, atau sambungkan kabel USB dan aktifkan “Tethering USB” di pengaturan HP. Alamatnya menyesuaikan otomatis.")
         } else {
@@ -431,8 +443,8 @@ fun SavePanel(vm: MainViewModel, it: Item) {
         }, 13, color = w.mu, lineHeight = 19)
         val shown = if (st == "wa") it.origPath else copy
         if (shown != null) Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(w.soft).padding(horizontal = 9.dp, vertical = 6.dp)) { T(shown.removePrefix("/storage/emulated/0/"), 11.5, color = w.tx, lineHeight = 16) }
-        if (st == "lost") Btn("Hapus dari daftar", { vm.purgeNow(listOf(it.id)) }, Modifier.fillMaxWidth(), BtnKind.Danger, "trash", small = true)
+        if (st == "lost") Btn("Hapus dari daftar", { vm.dialog = Dlg.Confirm("Hapus dari daftar?", "File ini sudah tidak ada di HP. Yang dihapus hanya catatannya, dan tidak bisa dikembalikan.", "Hapus dari daftar", true) { vm.purgeNow(listOf(it.id)) } }, Modifier.fillMaxWidth(), BtnKind.Danger, "trash", small = true)
         if (st == "wa") Btn("Amankan (simpan salinan)", { vm.secure(it.id) }, Modifier.fillMaxWidth(), BtnKind.Pri, "shield")
-        if (st == "safe" && origOk) Btn("Hapus salinan (kembali hanya di WhatsApp)", { vm.unsecure(it.id) }, Modifier.fillMaxWidth(), small = true)
+        if (st == "safe" && origOk) Btn("Hapus salinan (kembali hanya di WhatsApp)", { vm.dialog = Dlg.Confirm("Hapus salinan file ini?", "File kembali hanya ada di WhatsApp. Kalau nanti chat atau medianya dihapus, file ikut hilang dari WorkVault.", "Hapus salinan", true) { vm.unsecure(it.id) } }, Modifier.fillMaxWidth(), small = true)
     }
 }

@@ -34,9 +34,13 @@ import kotlinx.coroutines.withContext
 
 @Composable
 fun ControlSheet(vm: MainViewModel, page: String) {
-    val back: (() -> Unit)? = if (page != "main") ({ vm.sheet = Sheet.Control("main") }) else null
+    val back: (() -> Unit)? = when {
+        vm.sheetParent != null -> ({ vm.sheetBack() })
+        page != "main" && vm.controlFromMain -> ({ vm.sheet = Sheet.Control("main") })
+        else -> null
+    }
     val title = when (page) {
-        "health" -> "Kesehatan penangkapan"; "rules" -> "Aturan link"; "trash" -> "Sampah"; "theme" -> "Tampilan & tema"; "font" -> "Ukuran huruf"
+        "health" -> "Cek apakah WorkVault bekerja"; "rules" -> "Aturan link"; "trash" -> "Sampah"; "theme" -> "Tema warna"; "font" -> "Ukuran huruf"
         "watch" -> "Folder pantauan"; "folders" -> "Folder proyek"; "backup" -> "Cadangan & sinkron"; "battery" -> "Hemat baterai"; "shots" -> "Tangkapan layar"
         "prices" -> "Pembaruan harga"; "ppn" -> "PPN harga INAPROC"; "update" -> "Pembaruan aplikasi"; "swipe" -> "Geser kiri / kanan"; "about" -> "Tentang WorkVault"; "remind" -> "Pengingat"; "stats" -> "Statistik & penyimpanan"; "frules" -> "Aturan folder otomatis"; "lock" -> "Kunci aplikasi"; "storage" -> "Penyimpanan berkas"; "guide" -> "Panduan pemakaian"; else -> "Pengaturan & alat"
     }
@@ -76,7 +80,7 @@ private fun MainPage(vm: MainViewModel) {
     val font by vm.settings.fontScale.collectAsStateWithLifecycle()
     val trees by vm.settings.trees.collectAsStateWithLifecycle()
     val n = vm.health.issues
-    fun go(p: String) { vm.sheet = Sheet.Control(p) }
+    fun go(p: String) { vm.controlFromMain = true; vm.sheet = Sheet.Control(p) }
     val showStatus by vm.settings.showStatus.collectAsStateWithLifecycle()
     val swipeMode by vm.settings.swipeMode.collectAsStateWithLifecycle()
     val showSender by vm.settings.showSender.collectAsStateWithLifecycle()
@@ -164,7 +168,7 @@ private fun HealthPage(vm: MainViewModel) {
     Row2(h.notif, "Akses notifikasi", "Link dari WhatsApp dan Outlook bisa langsung ditangkap.", "Tanpa ini link tidak bisa ditangkap otomatis. Cari WorkVault di daftar dan nyalakan.", "Buka pengaturan") {
         try { ctx.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
     }
-    Row2(h.folder, "Folder file WhatsApp", "File baru dari folder pantauan disalin otomatis ke brankas.", "Belum ada folder yang dipantau, jadi file dari WhatsApp tidak bisa disalin otomatis.", "Pilih folder") { vm.sheet = Sheet.Control("watch") }
+    Row2(h.folder, "Folder file WhatsApp", "File baru dari folder pantauan disalin otomatis ke brankas.", "Belum ada folder yang dipantau, jadi file dari WhatsApp tidak bisa disalin otomatis.", "Pilih folder") { vm.openSheet(Sheet.Control("watch")) }
     Row2(h.battery, "Bebas dari penghematan baterai", "HP tidak mematikan WorkVault di latar belakang.", "Banyak HP (Xiaomi, Oppo, Samsung) mematikan aplikasi diam-diam, dan itu membuat link terlewat. Atur WorkVault sebagai “Tanpa batasan”.", "Atur sekarang") {
         try { ctx.startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
     }
@@ -300,7 +304,7 @@ private fun WatchPage(vm: MainViewModel) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.card).border(1.dp, w.bd, RoundedCornerShape(14.dp)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Ic("folder", w.pr, 20.dp); Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) { T(t.label, 14, Bold, maxLines = 1); T("Terakhir dipindai: " + (if (t.watermark > 0) Fmt.dateTime(t.watermark) else "—"), 12, color = w.mu) }
-            IconBtn("x", { vm.removeTree(t) }, w.mu)
+            IconBtn("x", { vm.dialog = Dlg.Confirm("Berhenti memantau folder ini?", "File baru di \u201c${t.label}\u201d tidak akan masuk otomatis lagi. Arsip yang sudah ada tetap tersimpan.", "Berhenti memantau", true) { vm.removeTree(t) } }, w.mu, desc = "Berhenti memantau folder")
         }
     }
     Btn(if (trees.isEmpty()) "Deteksi folder WhatsApp otomatis" else "Deteksi ulang folder WhatsApp", { vm.autoSetup() }, Modifier.fillMaxWidth(), BtnKind.Pri, "sparkle")
@@ -319,9 +323,8 @@ private fun FoldersPage(vm: MainViewModel) {
         val n = items.count { it.folder == f.name }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.card).border(1.dp, w.bd, RoundedCornerShape(14.dp)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Ic("folder", c, 20.dp); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { T(f.name, 14, Bold); T("$n item", 12, color = w.mu) }
-            IconBtn("download", { vm.openSheet(Sheet.Export(items.filter { it.folder == f.name }.map { it.id }, f.name)) }, w.mu)
-            if (f.name != "Umum") IconBtn("edit", { vm.dialog = Dlg.Ask("Ubah nama folder", f.name, "Nama baru") { nn -> vm.renameFolder(f.name, nn) } }, w.mu)
-            if (f.name != "Umum") IconBtn("trash", { vm.dialog = Dlg.Confirm("Hapus folder “${f.name}”?", if (n > 0) "Folder masih berisi $n item. Pindahkan dulu isinya." else "Folder kosong ini akan dihapus.", "Hapus", true) { vm.deleteFolder(f.name) } }, w.er)
+            // Satu tombol berlabel membuka pilihan folder (lihat isi, ekspor, ubah nama, hapus) daripada tiga ikon tanpa tulisan.
+            Box(Modifier.padding(end = 6.dp).height(38.dp).clip(RoundedCornerShape(11.dp)).background(w.soft).clickable { vm.dialog = Dlg.FolderMenu(f.name) }.padding(horizontal = 12.dp), Alignment.Center) { T("Atur", 13, Bold) }
         }
     }
     Btn("+ Folder baru", { vm.dialog = Dlg.Ask("Nama folder baru", "", "Contoh: Proyek RS Kota") { n -> vm.addFolder(n) } }, Modifier.fillMaxWidth(), icon = "folder")
@@ -390,7 +393,7 @@ private fun ShotsPage(vm: MainViewModel) {
             Switch(on)
         }
     }
-    if (!access) Note("Butuh izin “Akses semua file” supaya folder Screenshot bisa dibaca. Buka Kesehatan penangkapan untuk menyalakannya.", true)
+    if (!access) Note("Butuh izin “Akses semua file” supaya folder Screenshot bisa dibaca. Buka “Cek apakah WorkVault bekerja” di Pengaturan untuk menyalakannya.", true)
     Tog("Pasangkan dengan link", "Simpan link (ubin “Simpan link”, Bagikan, atau tawaran clipboard) lalu tangkap layar dalam 3 menit, urutan bebas. Tangkapan layar otomatis jadi gambar pratinjau link itu. Cocok untuk Instagram yang tidak memberi pratinjau.", pair) { vm.settings.setPairShots(!pair) }
     Tog("Catat semua tangkapan layar", "Tangkapan layar baru masuk ke arsip sebagai gambar (folder Umum). Hanya dicatat, tidak disalin dan tidak dibaca teksnya, jadi hampir tidak memakai baterai.", watch) { vm.settings.setWatchShots(!watch) }
     if (watch) Tog("Baca teks otomatis saat di-charge", "Teks di tangkapan layar dibaca hanya ketika HP sedang di-charge, supaya bisa dicari. Mati: baca satu per satu lewat tombol “Baca teks di gambar” di detail.", ocr) { vm.setShotOcr(!ocr) }
@@ -434,8 +437,8 @@ private fun StoragePage(vm: MainViewModel) {
     val mode by vm.settings.storageMode.collectAsStateWithLifecycle()
     val autoSec by vm.settings.autoSecure.collectAsStateWithLifecycle()
     T("FILE DARI FOLDER WHATSAPP", 12, Bold, w.di, modifier = Modifier.padding(start = 2.dp))
-    ListRow("chat", "Asli WhatsApp dulu (hemat)", "File hanya dicatat dan dibaca isinya. Disalin ke WorkVault saat kamu mengamankannya atau saat salah satu pemicu di bawah terjadi.", { vm.settings.setStorageMode("ref") }) { if (mode == "ref") Ic("check", w.pr, 22.dp) else Box(Modifier.size(22.dp)) }
-    ListRow("shield", "Salin semua (cara lama)", "Setiap file baru langsung disalin ke WorkVault. Paling aman, tapi memakan ruang.", { vm.settings.setStorageMode("copy") }) { if (mode == "copy") Ic("check", w.pr, 22.dp) else Box(Modifier.size(22.dp)) }
+    ListRow("chat", "Catat dulu, amankan nanti (hemat ruang)", "File dari WhatsApp dicatat dan isinya dibaca, tapi baru disalin saat kamu mengamankannya atau saat salah satu kejadian di bawah terjadi.", { vm.settings.setStorageMode("ref") }) { if (mode == "ref") Ic("check", w.pr, 22.dp) else Box(Modifier.size(22.dp)) }
+    ListRow("shield", "Langsung amankan semua file", "Setiap file baru langsung disalin ke WorkVault. Paling aman, tapi memakai lebih banyak ruang.", { vm.settings.setStorageMode("copy") }) { if (mode == "copy") Ic("check", w.pr, 22.dp) else Box(Modifier.size(22.dp)) }
     ListRow("check", "Amankan otomatis saat penting", "Disalin otomatis saat dipindah ke folder proyek (bukan Umum), disematkan, diberi tag atau catatan, diberi pengingat, atau datang dari chat yang punya aturan folder.", { vm.settings.setAutoSecure(!autoSec) }) { Switch(autoSec) }
     val sent by vm.settings.watchSent.collectAsStateWithLifecycle()
     ListRow("share", "Sertakan file yang kukirim", "Ikut mencatat folder “Sent” di WhatsApp (file yang kamu kirim ke orang lain). Bawaan mati.", { vm.setWatchSent(!sent) }) { Switch(sent) }
@@ -454,7 +457,7 @@ private fun StoragePage(vm: MainViewModel) {
             KV("Salinan punya file asli di WhatsApp", r.withOriginal.toString())
             KV("Bisa dihapus (tidak penting)", r.ids.size.toString() + " file \u00B7 " + Fmt.size(r.bytes), w.ok, true)
         }
-        if (r.ids.isNotEmpty()) Btn("Hapus ${r.ids.size} salinan, kembali ke asli (hemat ${Fmt.size(r.bytes)})", {
+        if (r.ids.isNotEmpty()) Btn("Hapus ${r.ids.size} salinan, file tetap di WhatsApp (hemat ${Fmt.size(r.bytes)})", {
             vm.dialog = Dlg.Confirm("Hapus ${r.ids.size} salinan?", "Item tetap ada di daftar dan membaca file asli di WhatsApp. Kalau pengirim menghapus file aslinya nanti, item itu bisa hilang. File WhatsApp tidak disentuh.", "Hapus salinan", true) {
                 scope.launch { val n = withContext(Dispatchers.IO) { Repo.reclaim(r.ids) }; vm.toast("$n salinan dihapus, ${Fmt.size(r.bytes)} ruang kembali"); reclaim = null }
             }
@@ -498,7 +501,7 @@ private fun BackupPage(vm: MainViewModel) {
     Hint("Pilih folder di Google Drive (atau folder mana pun). WorkVault menulis Daftar_WorkVault.xlsx (link, nama produk, harga, status) dan Cadangan_WorkVault.zip di sana. Dari PC, buka drive.google.com untuk memantaunya.")
     if (tree != null) Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(w.card).border(1.dp, w.bd, RoundedCornerShape(14.dp)).padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         Ic("cloud", w.pr, 20.dp); Spacer(Modifier.width(10.dp)); Column(Modifier.weight(1f)) { T(treeLabel ?: "", 14, Bold, maxLines = 1); T("Folder tujuan", 12, color = w.mu) }
-        IconBtn("x", { vm.settings.setSyncTree(null); vm.settings.setAutoBackupDays(0); com.faracreative.workvault.work.Jobs.scheduleBackup(ctx) }, w.mu)
+        IconBtn("x", { vm.dialog = Dlg.Confirm("Matikan cadangan otomatis?", "WorkVault berhenti menyimpan cadangan ke folder ini. Cadangan yang sudah ada tidak dihapus.", "Matikan", true) { vm.settings.setSyncTree(null); vm.settings.setAutoBackupDays(0); com.faracreative.workvault.work.Jobs.scheduleBackup(ctx) } }, w.mu, desc = "Matikan cadangan otomatis")
     }
     Btn(if (tree == null) "Pilih folder tujuan" else "Ganti folder tujuan", { pick.launch(null) }, Modifier.fillMaxWidth(), if (tree == null) BtnKind.Pri else BtnKind.Normal, "folder")
     if (tree != null) {

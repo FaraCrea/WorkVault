@@ -243,13 +243,13 @@ private fun HomeScreenInner(vm: MainViewModel, pc: PcInfo, actions: HomeActions,
     val currentVisible = remember(base, liveFolder, liveType) { base.filter { matchesFilter(it, liveType, liveFolder) } }
 
     Column(Modifier.fillMaxSize().background(w.bg)) {
-        Column(Modifier.statusBarsPadding().background(w.bg).androidx_typeSwipe(vm, selecting)) {
+        Column(Modifier.statusBarsPadding().background(w.bg).androidx_typeSwipe(vm, selecting || swipe != "type")) {
             if (selecting) SelectionBar(vm, currentVisible, actions) else TopBar(vm, actions, showSender)
             if (!selecting && !vm.searchOpen) SearchEntry(vm)
             QuickChips(vm, counts, liveType)
             ActiveFilters(vm)
             SavedSearches(vm)
-            if (swipe != "off") PagerDots(pages.size, pager.currentPage, if (swipe == "folder") ({ vm.folderMenuOpen = true }) else null)
+            if (swipe != "off") PagerDots(pages.size, pager.currentPage, if (swipe == "folder") ({ vm.sheet = Sheet.Folders }) else null)
             Box(Modifier.fillMaxWidth().height(1.dp).background(w.bd))
         }
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), userScrollEnabled = swipe != "off" && !selecting && q.isBlank(), key = { pages.getOrElse(it) { "x$it" } }) { page ->
@@ -260,9 +260,14 @@ private fun HomeScreenInner(vm: MainViewModel, pc: PcInfo, actions: HomeActions,
             val rows = remember(visible, q) { buildRows(visible, q.isNotBlank()) }
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(11.dp)) {
                 if (!selecting && q.isBlank()) {
-                    if (page == 0 && waCount > 0 && vm.stateFilter == "all") item(key = "hero") { VaultHero(vm, all, states) }
                     vm.clipUrl?.let { cu -> item(key = "clip") { ClipStrip(cu, { vm.saveClip() }, { vm.dismissClip() }) } }
                     val notices = ArrayList<Notice>()
+                    // File yang belum diamankan masuk ke kartu yang sama, bukan kartu besar terpisah, supaya Beranda tidak bertumpuk.
+                    if (page == 0 && waCount > 0 && vm.stateFilter == "all") notices += Notice("shield", "$waCount file belum diamankan. Kalau chat WhatsApp dihapus, file ikut hilang.", "Amankan", true) {
+                        val waIds = states.filterValues { v -> v == "wa" }.keys.toList()
+                        vm.dialog = Dlg.Unsafe("Amankan $waCount file?", "WorkVault menyimpan salinannya sendiri, jadi file tetap ada walau chat atau media WhatsApp dihapus. Salinan memakai ruang penyimpanan HP. File di WhatsApp tidak diubah.",
+                            "Amankan semua", "Lihat daftarnya dulu", { vm.secureAll(waIds) }, { vm.clearFilters(); vm.stateFilter = "wa" })
+                    }
                     if (vm.health.issues > 0) notices += Notice("warn", "Ada ${vm.health.issues} izin yang mati, jadi link dari WhatsApp bisa terlewat.", "Perbaiki", true) { vm.sheet = Sheet.Control("health") }
                     if (all.none { it.kind == "link" } && vm.linkTip && all.isNotEmpty()) notices += Notice("chat", "Link lama di grup WhatsApp belum masuk. Bisa diambil dari ekspor chat.", "Impor", false) { vm.linkTip = false; vm.settings.linkTipDismissed = true; vm.addTab = "chat"; vm.sheet = Sheet.Add }
                     if (upd is com.faracreative.workvault.update.UpdateState.Available) notices += Notice("download", "WorkVault ${(upd as com.faracreative.workvault.update.UpdateState.Available).info.version} sudah tersedia.", "Perbarui", false) { vm.sheet = Sheet.Control("update") }
@@ -326,7 +331,7 @@ fun TopBar(vm: MainViewModel, actions: HomeActions, showSender: Boolean) {
                 }
                 if (vm.query.isNotEmpty()) IconBtn("x", { vm.query = "" }, w.mu, size = 40.dp, iconSize = 18.dp)
             }
-            if (vm.query.isNotBlank()) IconBtn("star", { vm.settings.saveSearch(vm.query); vm.toast("Pencarian disimpan") }, w.wa)
+            if (vm.query.isNotBlank()) Box(Modifier.height(44.dp).clip(RoundedCornerShape(12.dp)).clickable { vm.settings.saveSearch(vm.query); vm.toast("Pencarian disimpan. Muncul lagi saat kotak Cari dibuka") }.padding(horizontal = 10.dp), Alignment.Center) { T("Simpan", 13.5, Bold, w.pr) }
             androidx.compose.runtime.LaunchedEffect(Unit) { fr.requestFocus() }
         }
     }
@@ -335,14 +340,11 @@ fun TopBar(vm: MainViewModel, actions: HomeActions, showSender: Boolean) {
 @Composable
 fun SelectionBar(vm: MainViewModel, visible: List<Item>, actions: HomeActions) {
     val w = Wv
-    val sel = vm.selectedItems()
-    val allPinned = sel.isNotEmpty() && sel.all { it.pinned }
     Row(Modifier.fillMaxWidth().height(56.dp).background(w.prbg).padding(start = 6.dp, end = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         IconBtn("x", { vm.clearSelection() }, w.pr)
         T("${vm.selection.size} dipilih", 17, Bold, w.pr, modifier = Modifier.weight(1f))
         val allSel = visible.isNotEmpty() && vm.selection.size >= visible.size
         Box(Modifier.height(40.dp).clip(RoundedCornerShape(12.dp)).clickable { vm.selection = if (allSel) emptySet() else visible.map { it.id }.toSet() }.padding(horizontal = 12.dp), Alignment.Center) { T(if (allSel) "Batal semua" else "Pilih semua", 13, Bold, w.pr) }
-        IconBtn("star", { vm.pin(vm.selection, !allPinned); vm.clearSelection() }, if (allPinned) w.wa else w.pr)
     }
 }
 
@@ -589,6 +591,8 @@ fun ActionBar(vm: MainViewModel, actions: HomeActions) {
             ActItem("more", "Lainnya", true, modifier = Modifier.fillMaxWidth()) { more = true }
             DropdownMenu(more, { more = false }, modifier = Modifier.background(w.card)) {
                 fun go(f: () -> Unit) { more = false; f() }
+                val allPinned = sel.isNotEmpty() && sel.all { it.pinned }
+                MenuRow("star", if (allPinned) "Lepas dari atas" else "Sematkan di atas") { go { vm.pin(vm.selection, !allPinned); vm.clearSelection() } }
                 MenuRow("pen", "Tambah tag") { go { vm.dialog = Dlg.Ask("Tambah tag ke ${vm.selection.size} arsip", "", "Contoh: urgent") { n -> n.split(',', ' ').filter { x -> x.isNotBlank() }.forEach { t -> vm.addTagBulk(vm.selection.toList(), t) }; vm.clearSelection() } } }
                 MenuRow("copy", "Salin ke folder lain") { go { vm.dialog = Dlg.Folders("Salin ke folder", null) { f -> vm.copyToFolder(vm.selection.toList(), f); vm.clearSelection() } } }
                 MenuRow("download", "Ekspor (ZIP, Excel, CSV)") { go { actions.export(vm.selection.toList(), "Pilihan") } }
@@ -628,7 +632,7 @@ fun SavedSearches(vm: MainViewModel) {
     val w = Wv
     val saved by vm.settings.savedSearches.collectAsStateWithLifecycle()
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 14.dp, end = 14.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (saved.isEmpty()) T("Ketik pencarian lalu ketuk \u2605 untuk menyimpannya di sini.", 12.5, color = w.di)
+        if (saved.isEmpty()) T("Ketik pencarian lalu ketuk Simpan supaya bisa dipakai lagi dari sini.", 12.5, color = w.di)
         else { T("Tersimpan:", 12.5, Bold, w.di); saved.forEach { q -> Chip(q, false, icon = "search", onLong = { vm.settings.removeSearch(q); vm.toast("Pencarian dihapus") }) { vm.query = q } } }
     }
 }

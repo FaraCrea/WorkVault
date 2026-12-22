@@ -68,7 +68,10 @@ object Watcher {
     private suspend fun scanTree(ctx: Context, tree: WatchTree, includeOld: Boolean): Int {
         val watermark = if (includeOld) 0L else tree.watermark
         val files = (listEntries(ctx, tree, watermark) ?: return 0).sortedBy { it.mod }
-        val batch = files.take(MAX_PER_SCAN)
+        // Jangan memotong di tengah file yang waktu ubahnya sama: batas berikutnya memakai "lebih baru dari", jadi file kembar waktu di luar potongan akan terlewat selamanya.
+        var cut = minOf(MAX_PER_SCAN, files.size)
+        while (cut in 1 until files.size && files[cut].mod == files[cut - 1].mod) cut++
+        val batch = files.take(cut)
         var added = 0; var maxMod = watermark
         for (f in batch) {
             maxMod = maxOf(maxMod, f.mod)

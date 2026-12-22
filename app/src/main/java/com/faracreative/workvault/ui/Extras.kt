@@ -284,9 +284,12 @@ fun DialogHost(vm: MainViewModel) {
                 is Dlg.FolderMenu -> {
                     val items by vm.items.collectAsStateWithLifecycle()
                     T(d.name, 17, Bold)
-                    Btn("Ekspor folder ini", { close(); vm.sheet = Sheet.Export(items.filter { it.folder == d.name }.map { it.id }, d.name) }, Modifier.fillMaxWidth(), icon = "download")
+                    Btn("Ekspor folder ini (ZIP, Excel, CSV)", { close(); vm.sheet = Sheet.Export(items.filter { it.folder == d.name }.map { it.id }, d.name) }, Modifier.fillMaxWidth(), icon = "download")
                     if (d.name != "Umum") Btn("Ubah nama folder", { close(); vm.dialog = Dlg.Ask("Ubah nama folder", d.name, "Nama baru") { nn -> vm.renameFolder(d.name, nn) } }, Modifier.fillMaxWidth(), icon = "edit")
-                    if (d.name != "Umum") Btn("Hapus folder (jika kosong)", { close(); vm.deleteFolder(d.name) }, Modifier.fillMaxWidth(), BtnKind.Danger, "trash")
+                    val n = items.count { it.folder == d.name }
+                    Btn("Lihat isi folder", { close(); vm.folderFilter = d.name; vm.searchOpen = false; vm.query = ""; vm.sheet = null }, Modifier.fillMaxWidth(), BtnKind.Pri, "folder")
+                    if (d.name != "Umum") Btn("Hapus folder", { close(); vm.askDeleteFolder(d.name, n) }, Modifier.fillMaxWidth(), BtnKind.Danger, "trash")
+                    if (d.name == "Umum") T("Folder Umum adalah tempat bawaan, jadi tidak bisa diubah namanya atau dihapus.", 12.5, color = w.mu)
                     Btn("Tutup", close, Modifier.fillMaxWidth(), BtnKind.Ghost)
                 }
                 is Dlg.Unsafe -> {

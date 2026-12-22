@@ -200,8 +200,9 @@ fun FoldersSheet(vm: MainViewModel) {
     fun open(name: String) { vm.folderFilter = name; vm.searchOpen = false; vm.query = ""; vm.sheet = null }
     SheetFrame("Folder", { vm.sheet = null }) {
         T("Ketuk folder untuk melihat isinya.", 13, color = w.mu)
-        FolderRow("Semua arsip", all.size, w.pr, vm.folderFilter == "all") { open("all") }
-        folders.forEach { f -> FolderRow(f.name, all.count { it.folder == f.name }, w.folders[f.colorIdx % w.folders.size], vm.folderFilter == f.name) { open(f.name) } }
+        FolderRow("Semua arsip", all.size, w.pr, vm.folderFilter == "all", null) { open("all") }
+        folders.forEach { f -> FolderRow(f.name, all.count { it.folder == f.name }, w.folders[f.colorIdx % w.folders.size], vm.folderFilter == f.name, { vm.dialog = Dlg.FolderMenu(f.name) }) { open(f.name) } }
+        T("Ketuk ⋯ untuk mengekspor, mengganti nama, atau menghapus folder.", 12.5, color = w.mu)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Btn("Folder baru", { vm.dialog = Dlg.Ask("Nama folder baru", "", "Contoh: Proyek RS Kota") { n -> vm.addFolder(n) } }, Modifier.weight(1f), BtnKind.Pri, "plus")
             Btn("Atur folder", { vm.openSheet(Sheet.Control("folders")) }, Modifier.weight(1f), icon = "gear")
@@ -210,7 +211,7 @@ fun FoldersSheet(vm: MainViewModel) {
 }
 
 @Composable
-private fun FolderRow(name: String, count: Int, color: androidx.compose.ui.graphics.Color, on: Boolean, onClick: () -> Unit) {
+private fun FolderRow(name: String, count: Int, color: androidx.compose.ui.graphics.Color, on: Boolean, onMore: (() -> Unit)?, onClick: () -> Unit) {
     val w = Wv
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (on) w.prbg else w.card).border(1.dp, if (on) w.pr else w.bd, RoundedCornerShape(16.dp))
@@ -220,7 +221,7 @@ private fun FolderRow(name: String, count: Int, color: androidx.compose.ui.graph
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(color.copy(alpha = .16f)), Alignment.Center) { Ic("folder", color, 21.dp) }
         T(name, 15, FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1)
         T("$count arsip", 13, color = w.mu)
-        Ic("chev", w.di, 18.dp)
+        if (onMore != null) IconBtn("more", onMore, w.mu, size = 40.dp, iconSize = 20.dp, desc = "Pilihan folder $name") else Ic("chev", w.di, 18.dp)
     }
 }
 
