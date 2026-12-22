@@ -100,7 +100,7 @@ object Exporter {
 
     suspend fun csv(ctx: Context, items: List<Item>, name: String, clean: Boolean): File {
         val f = File(dir(ctx, "export"), name.safeName() + "_" + Fmt.stamp() + ".csv")
-        val sb = StringBuilder("﻿").append(headers(clean).joinToString(",") { csvCell(it) }).append("\r\n")
+        val sb = StringBuilder("\uFEFF").append(headers(clean).joinToString(",") { csvCell(it) }).append("\r\n")
         rows(items, clean).forEach { r -> sb.append(r.joinToString(",") { csvCell(it) }).append("\r\n") }
         f.writeText(sb.toString()); return f
     }
@@ -171,7 +171,7 @@ object Exporter {
                 z.closeEntry()
             }
             z.putNextEntry(ZipEntry("daftar.csv"))
-            val sb = StringBuilder("﻿").append(headers(clean).joinToString(",") { csvCell(it) }).append("\r\n")
+            val sb = StringBuilder("\uFEFF").append(headers(clean).joinToString(",") { csvCell(it) }).append("\r\n")
             rows(items, clean).forEach { r -> sb.append(r.joinToString(",") { csvCell(it) }).append("\r\n") }
             z.write(sb.toString().toByteArray()); z.closeEntry()
         }

@@ -135,6 +135,13 @@ object Hash {
     }
 }
 
+/** Baca paling banyak [n] byte. Pengganti InputStream.readNBytes(int) yang baru ada di API 33 (minSdk 26). */
+fun InputStream.readUpTo(n: Int): ByteArray {
+    val buf = ByteArray(n); var off = 0
+    while (off < n) { val r = read(buf, off, n - off); if (r < 0) break; off += r }
+    return if (off == n) buf else buf.copyOf(off)
+}
+
 fun String.safeName(): String =
     replace(Regex("""[\\/:*?"<>|\u0000-\u001f]"""), "_").trim().ifBlank { "berkas" }.take(120)
 

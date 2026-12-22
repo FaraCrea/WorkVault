@@ -10,6 +10,7 @@ import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.faracreative.workvault.data.Repo
 import com.faracreative.workvault.util.Urls
+import com.faracreative.workvault.util.readUpTo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -54,7 +55,7 @@ class ShareActivity : ComponentActivity() {
             val isTxt = name.endsWith(".txt", true) || mime == "text/plain"
             val isZip = name.endsWith(".zip", true)
             if (isTxt) {
-                val sample = contentResolver.openInputStream(u)?.use { it.readNBytes(4096).toString(Charsets.UTF_8) } ?: ""
+                val sample = contentResolver.openInputStream(u)?.use { it.readUpTo(4096).toString(Charsets.UTF_8) } ?: ""
                 if (ChatImport.looksLikeChat(sample)) {
                     val r = contentResolver.openInputStream(u)?.use { ChatImport.import(it, name) }
                     if (r != null) { chatMsg = "Chat “${r.chat}”: ${r.added} link baru dari ${r.links} ditemukan"; chats++ }

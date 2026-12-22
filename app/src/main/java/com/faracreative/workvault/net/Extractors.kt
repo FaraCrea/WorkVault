@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
+import com.faracreative.workvault.util.readUpTo
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
@@ -34,7 +35,7 @@ object Extractors {
             ext == "docx" -> docx(f)
             ext == "pptx" -> pptx(f)
             ext == "zip" -> zipNames(f)
-            ext in setOf("csv", "txt") -> f.inputStream().use { it.readNBytes(CAP * 2) }.toString(Charsets.UTF_8).take(CAP)
+            ext in setOf("csv", "txt") -> f.inputStream().use { it.readUpTo(CAP * 2) }.toString(Charsets.UTF_8).take(CAP)
             else -> ""
         }
     } catch (e: Throwable) { "" }
