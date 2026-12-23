@@ -211,7 +211,8 @@ private fun HomeScreenInner(vm: MainViewModel, pc: PcInfo, actions: HomeActions,
     }
     // folder yang tampil mengikuti jenis (Link/File): folder tanpa item jenis itu disembunyikan supaya pencarian lebih mudah
     val folderCounts = remember(base, vm.typeFilter) { base.filter { matchesFilter(it, vm.typeFilter, "all") }.groupingBy { it.folder }.eachCount() }
-    val visFolders = remember(folders, folderCounts) { folders.filter { (folderCounts[it.name] ?: 0) > 0 } }
+    // folder yang sedang dibuka tetap ikut walau kosong; kalau tidak, saringan di-reset ke "Semua" dan "Lihat isi folder" menampilkan semua arsip
+    val visFolders = remember(folders, folderCounts, vm.folderFilter) { folders.filter { (folderCounts[it.name] ?: 0) > 0 || it.name == vm.folderFilter } }
     // Halaman pager menurut mode geser: "folder" = Semua folder + tiap folder; "type" = Semua / Link / File; "off" = satu halaman.
     val names = remember(visFolders) { listOf("all") + visFolders.map { it.name } }
     val pages: List<String> = when (swipe) { "type" -> TYPE_PAGES; "off" -> listOf("all"); else -> names }
